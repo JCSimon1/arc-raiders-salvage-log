@@ -54,10 +54,11 @@ test-deploy-access:
     - chmod 700 ~/.ssh
     - cp "$SSH_KNOWN_HOSTS" ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - chmod 400 "$SSH_PRIVATE_KEY"
+    - printf '%s' "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
     - |
       ssh \
-        -i "$SSH_PRIVATE_KEY" \
+        -i ~/.ssh/id_ed25519 \
         -o IdentitiesOnly=yes \
         -o StrictHostKeyChecking=yes \
         gitlab-deploy@"$DEPLOY_HOST" '
