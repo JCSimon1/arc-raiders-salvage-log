@@ -1,1281 +1,1659 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de" id="htmlRoot">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arc Raiders Salvage Log</title>
-<link rel="icon" type="image/png" href="/images/favicon.png">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="trophy.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
-</head>
-<body>
-<div class="shell">
-
-  <header>
-    <div class="brand">
-      <div class="brand-mark">Arc Raiders <span>Salvage Log</span></div>
-      <div class="brand-tag"><span class="status-dot" id="statusDot"></span><span data-i18n="brandTag"></span></div>
-    </div>
-    <div class="header-right">
-      <div class="header-stats">
-        <div class="stat-mini"><span data-i18n="headerRoundsLabel"></span><b id="runCountVal">0</b></div>
-        <div class="stat-mini"><span data-i18n="headerDeathsLabel"></span><b id="deathCountVal" class="negative">0</b></div>
-        <div class="stat-mini"><span data-i18n="headerMoneyLabel"></span><b id="totalMoneyVal" class="accent">0</b></div>
-        <div class="stat-mini"><span data-i18n="headerXPLabel"></span><b id="totalXPVal" class="teal">0</b></div>
-      </div>
-    </div>
-  </header>
-
-  <div class="profile-bar">
-    <div class="profile-card" id="badgeCard">
-      <div class="badge-groups">
-        <div class="badge-group">
-          <div class="profile-card-label" data-i18n="badgeWeekLabel"></div>
-          <div class="badge-list" id="badgesWeek"></div>
-      </div>
-    <div class="badge-group">
-      <div class="profile-card-label" data-i18n="badgeMonthLabel"></div>
-      <div class="badge-list" id="badgesMonth"></div>
-    </div>
-  </div>
-</div>
-    <div class="profile-card" id="rankCard">
-      <div class="profile-card-info">
-        <div class="profile-card-label" data-i18n="profileRankCardLabel"></div>
-        <div class="profile-card-value" id="rankCardValue">—</div>
-      </div>
-      <img class="profile-card-icon is-empty" id="rankCardIcon" alt="" onerror="this.classList.add('is-empty')">
-    </div>
-    <div class="profile-card hidden" id="steamCard">
-      <div class="profile-card-info">
-        <div class="profile-card-label steam-label">
-          <span data-i18n="profileSteamCardLabel"></span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arc Raiders Salvage Log</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="trophy.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <div class="brand-mark">Arc Raiders <span>Salvage Log</span></div>
+          <div class="brand-tag">
+            <span class="status-dot" id="statusDot"></span
+            ><span data-i18n="brandTag"></span>
+          </div>
         </div>
-        <div class="profile-card-value" id="steamName">—</div>
-        <div class="profile-card-status" id="steamStatusRow">
-          <span class="status-dot" id="steamStatusDot"></span>
-          <span id="steamStatusText"></span>
-        </div>
-      </div>
-      <div class="steam-loader" id="steamLoader" role="status" aria-label="Loading">
-        <svg viewBox="0 0 50 50" aria-hidden="true">
-          <path pathLength="100"
-                d="M25 25 A1.5 1.5 0 0 1 28 25 A4.5 4.5 0 0 1 19 25 A7.5 7.5 0 0 1 34 25 A10.5 10.5 0 0 1 13 25 A13.5 13.5 0 0 1 40 25 A16.5 16.5 0 0 1 7 25"/>
-        </svg>
-      </div>
-      <img class="profile-card-avatar is-empty" id="steamAvatar" alt="" onerror="this.classList.add('is-empty')">
-    </div>
-  </div>
-
-  <nav class="tabs">
-  <button class="active" data-view="entry"><span data-icon="log" data-icon-class="nav-icon"></span><span data-i18n="navEntry"></span></button>
-  <button data-view="list"><span data-icon="overview" data-icon-class="nav-icon"></span><span data-i18n="navList"></span></button>
-  <button data-view="analysis"><span data-icon="stats" data-icon-class="nav-icon"></span><span data-i18n="navAnalysis"></span></button>
-  <button data-view="distribution"><span data-icon="distribution" data-icon-class="nav-icon"></span><span data-i18n="navDistribution"></span></button>
-  <button data-view="loot"><span data-icon="loot" data-icon-class="nav-icon"></span><span data-i18n="navLoot"></span></button>
-  <button data-view="trophy"><span data-icon="trophy" data-icon-class="nav-icon"></span><span data-i18n="navTrophy"></span></button>
-  <button data-view="settings"><span data-icon="profile" data-icon-class="nav-icon"></span><span data-i18n="navSettings"></span></button>
-  <button data-view="loadouts"><span data-icon="loot" data-icon-class="nav-icon"></span><span data-i18n="navLoadouts"></span></button>
-</nav>
-
-
-  <div class="view active" id="view-entry">
-    <div class="panel">
-      <h2 class="panel-title" id="entryPanelTitle" data-i18n="entryTitle"></h2>
-      <form id="roundForm" class="form-grid">
-        <div class="field">
-          <label for="f-number" data-i18n="labelNumber"></label>
-          <input type="number" id="f-number" required>
-        </div>
-        <div class="field">
-          <label for="f-date" data-i18n="labelDate"></label>
-          <input type="date" id="f-date" required>
-        </div>
-        <div class="field">
-          <label for="f-time" data-i18n="labelTime"></label>
-          <input type="time" id="f-time" required>
-        </div>
-        <div class="field">
-          <label for="f-map" data-i18n="labelMap"></label>
-          <input list="mapOptions" id="f-map" required>
-          <datalist id="mapOptions"></datalist>
-        </div>
-        <div class="field">
-          <label for="f-condition" data-i18n="labelCondition"></label>
-          <input list="conditionOptions" id="f-condition" required>
-          <datalist id="conditionOptions"></datalist>
-        </div>
-        <div class="field">
-          <label for="f-money" data-i18n="labelMoney"></label>
-          <input type="number" id="f-money" step="1" placeholder="0" required>
-        </div>
-        <div class="field">
-          <label for="f-xp" data-i18n="labelXP"></label>
-          <input type="number" id="f-xp" step="1" placeholder="0" required>
-        </div>
-        <div class="field">
-  <label for="f-type" data-i18n="labelType"></label>
-  <input list="typeOptions" id="f-type">
-  <datalist id="typeOptions"></datalist>
-</div>
-<div class="field">
-  <label for="f-loadout-preset" data-i18n="labelLoadoutPreset"></label>
-  <select id="f-loadout-preset"></select>
-</div>
-<div class="field">
-  <label for="f-loadout" data-i18n="labelLoadout"></label>
-  <input type="number" id="f-loadout" min="0" step="1">
-</div>
-<div class="field">
-  <label for="f-squad" data-i18n="labelSquad"></label>
-  <input type="number" id="f-squad" min="1" max="3" step="1">
-</div>
-<div class="field span-2">
-  <label for="f-comment" data-i18n="labelComment"></label>
-  <input type="text" id="f-comment" maxlength="500">
-</div>
-        <div class="form-actions">
-          <button type="submit" class="btn" id="submitBtn" data-i18n="submitBtn"></button>
-          <button type="button" class="btn ghost hidden" id="cancelEditBtn" data-i18n="cancelEdit"></button>
-          <span class="form-msg" id="formMsg"></span>
-        </div>
-      </form>
-    </div>
-
-    <div class="panel">
-      <h2 class="panel-title" data-i18n="recentTitle"></h2>
-      <div id="recentTableWrap"></div>
-    </div>
-  </div>
-
-  <div class="view" id="view-list">
-    <div class="panel">
-      <h2 class="panel-title" data-i18n="listTitle"></h2>
-      <div class="filter-row">
-        <select id="filterMap"></select>
-        <select id="filterCondition"></select>
-        <input type="month" id="filterMonth">
-        <button class="btn ghost" id="clearFilters" data-i18n="clearFilters"></button>
-      </div>
-      <div id="fullTableWrap"></div>
-      <div class="pagination" id="listPagination"></div>
-    </div>
-  </div>
-
-  <div class="view" id="view-analysis">
-    <div class="stat-row" id="globalStats"></div>
-    <div class="panel">
-      <h2 class="panel-title" data-i18n="highscoreTitle"></h2>
-      <div class="highscore-grid">
-        <div class="highscore-card">
-          <div class="hs-top">
-            <img class="hs-bg-img is-empty" id="hsMoneyBg" alt="" onerror="this.classList.add('is-empty')">
-            <div class="hs-bg-scrim"></div>
-            <div class="hs-content">
-              <div class="hs-label">
-                <span data-i18n="hsMoneyLabel"></span>
-                <span data-icon="money" data-icon-class="hs-icon hs-icon-money"></span>
-              </div>
-              <div class="hs-value accent" id="hsMoneyValue">—</div>
-              <div class="hs-details" id="hsMoneyDetails"></div>
+        <div class="header-right">
+          <div class="header-stats">
+            <div class="stat-mini">
+              <span data-i18n="headerRoundsLabel"></span
+              ><b id="runCountVal">0</b>
+            </div>
+            <div class="stat-mini">
+              <span data-i18n="headerDeathsLabel"></span
+              ><b id="deathCountVal" class="negative">0</b>
+            </div>
+            <div class="stat-mini">
+              <span data-i18n="headerMoneyLabel"></span
+              ><b id="totalMoneyVal" class="accent">0</b>
+            </div>
+            <div class="stat-mini">
+              <span data-i18n="headerXPLabel"></span
+              ><b id="totalXPVal" class="teal">0</b>
             </div>
           </div>
-          <button class="hs-toggle" data-metric="money"></button>
-          <div class="hs-list" id="hsMoneyList"></div>
         </div>
-        <div class="highscore-card">
-          <div class="hs-top">
-            <img class="hs-bg-img is-empty" id="hsXPBg" alt="" onerror="this.classList.add('is-empty')">
-            <div class="hs-bg-scrim"></div>
-            <div class="hs-content">
-              <div class="hs-label">
-                <span data-i18n="hsXPLabel"></span>
-                <span data-icon="xp" data-icon-class="hs-icon hs-icon-xp"></span>
-              </div>
-              <div class="hs-value teal" id="hsXPValue">—</div>
-              <div class="hs-details" id="hsXPDetails"></div>
+      </header>
+
+      <div class="profile-bar">
+        <div class="profile-card" id="badgeCard">
+          <div class="badge-groups">
+            <div class="badge-group">
+              <div class="profile-card-label" data-i18n="badgeWeekLabel"></div>
+              <div class="badge-list" id="badgesWeek"></div>
+            </div>
+            <div class="badge-group">
+              <div class="profile-card-label" data-i18n="badgeMonthLabel"></div>
+              <div class="badge-list" id="badgesMonth"></div>
             </div>
           </div>
-          <button class="hs-toggle" data-metric="xp"></button>
-          <div class="hs-list" id="hsXPList"></div>
+        </div>
+        <div class="profile-card" id="rankCard">
+          <div class="profile-card-info">
+            <div
+              class="profile-card-label"
+              data-i18n="profileRankCardLabel"
+            ></div>
+            <div class="profile-card-value" id="rankCardValue">—</div>
+          </div>
+          <img
+            class="profile-card-icon is-empty"
+            id="rankCardIcon"
+            alt=""
+            onerror="this.classList.add('is-empty')"
+          />
+        </div>
+        <div class="profile-card hidden" id="steamCard">
+          <div class="profile-card-info">
+            <div class="profile-card-label steam-label">
+              <span data-i18n="profileSteamCardLabel"></span>
+            </div>
+            <div class="profile-card-value" id="steamName">—</div>
+            <div class="profile-card-status" id="steamStatusRow">
+              <span class="status-dot" id="steamStatusDot"></span>
+              <span id="steamStatusText"></span>
+            </div>
+          </div>
+          <div
+            class="steam-loader"
+            id="steamLoader"
+            role="status"
+            aria-label="Loading"
+          >
+            <svg viewBox="0 0 50 50" aria-hidden="true">
+              <path
+                pathLength="100"
+                d="M25 25 A1.5 1.5 0 0 1 28 25 A4.5 4.5 0 0 1 19 25 A7.5 7.5 0 0 1 34 25 A10.5 10.5 0 0 1 13 25 A13.5 13.5 0 0 1 40 25 A16.5 16.5 0 0 1 7 25"
+              />
+            </svg>
+          </div>
+          <img
+            class="profile-card-avatar is-empty"
+            id="steamAvatar"
+            alt=""
+            onerror="this.classList.add('is-empty')"
+          />
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="active" data-view="entry">
+          <span data-icon="log" data-icon-class="nav-icon"></span
+          ><span data-i18n="navEntry"></span>
+        </button>
+        <button data-view="list">
+          <span data-icon="overview" data-icon-class="nav-icon"></span
+          ><span data-i18n="navList"></span>
+        </button>
+        <button data-view="analysis">
+          <span data-icon="stats" data-icon-class="nav-icon"></span
+          ><span data-i18n="navAnalysis"></span>
+        </button>
+        <button data-view="distribution">
+          <span data-icon="distribution" data-icon-class="nav-icon"></span
+          ><span data-i18n="navDistribution"></span>
+        </button>
+        <button data-view="loot">
+          <span data-icon="loot" data-icon-class="nav-icon"></span
+          ><span data-i18n="navLoot"></span>
+        </button>
+        <button data-view="trophy">
+          <span data-icon="trophy" data-icon-class="nav-icon"></span
+          ><span data-i18n="navTrophy"></span>
+        </button>
+        <button data-view="settings">
+          <span data-icon="profile" data-icon-class="nav-icon"></span
+          ><span data-i18n="navSettings"></span>
+        </button>
+        <button data-view="loadouts">
+          <span data-icon="loot" data-icon-class="nav-icon"></span
+          ><span data-i18n="navLoadouts"></span>
+        </button>
+      </nav>
+
+      <div class="view active" id="view-entry">
+        <div class="panel">
+          <h2
+            class="panel-title"
+            id="entryPanelTitle"
+            data-i18n="entryTitle"
+          ></h2>
+          <form id="roundForm" class="form-grid">
+            <div class="field">
+              <label for="f-number" data-i18n="labelNumber"></label>
+              <input type="number" id="f-number" required />
+            </div>
+            <div class="field">
+              <label for="f-date" data-i18n="labelDate"></label>
+              <input type="date" id="f-date" required />
+            </div>
+            <div class="field">
+              <label for="f-time" data-i18n="labelTime"></label>
+              <input type="time" id="f-time" required />
+            </div>
+            <div class="field">
+              <label for="f-map" data-i18n="labelMap"></label>
+              <input list="mapOptions" id="f-map" required />
+              <datalist id="mapOptions"></datalist>
+            </div>
+            <div class="field">
+              <label for="f-condition" data-i18n="labelCondition"></label>
+              <input list="conditionOptions" id="f-condition" required />
+              <datalist id="conditionOptions"></datalist>
+            </div>
+            <div class="field">
+              <label for="f-money" data-i18n="labelMoney"></label>
+              <input
+                type="number"
+                id="f-money"
+                step="1"
+                placeholder="0"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="f-xp" data-i18n="labelXP"></label>
+              <input
+                type="number"
+                id="f-xp"
+                step="1"
+                placeholder="0"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="f-type" data-i18n="labelType"></label>
+              <input list="typeOptions" id="f-type" />
+              <datalist id="typeOptions"></datalist>
+            </div>
+            <div class="field">
+              <label
+                for="f-loadout-preset"
+                data-i18n="labelLoadoutPreset"
+              ></label>
+              <select id="f-loadout-preset"></select>
+            </div>
+            <div class="field">
+              <label for="f-loadout" data-i18n="labelLoadout"></label>
+              <input type="number" id="f-loadout" min="0" step="1" />
+            </div>
+            <div class="field">
+              <label for="f-squad" data-i18n="labelSquad"></label>
+              <input type="number" id="f-squad" min="1" max="3" step="1" />
+            </div>
+            <div class="field span-2">
+              <label for="f-comment" data-i18n="labelComment"></label>
+              <input type="text" id="f-comment" maxlength="500" />
+            </div>
+            <div class="form-actions">
+              <button
+                type="submit"
+                class="btn"
+                id="submitBtn"
+                data-i18n="submitBtn"
+              ></button>
+              <button
+                type="button"
+                class="btn ghost hidden"
+                id="cancelEditBtn"
+                data-i18n="cancelEdit"
+              ></button>
+              <span class="form-msg" id="formMsg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="recentTitle"></h2>
+          <div id="recentTableWrap"></div>
+        </div>
+      </div>
+
+      <div class="view" id="view-list">
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="listTitle"></h2>
+          <div class="filter-row">
+            <select id="filterMap"></select>
+            <select id="filterCondition"></select>
+            <input type="month" id="filterMonth" />
+            <button
+              class="btn ghost"
+              id="clearFilters"
+              data-i18n="clearFilters"
+            ></button>
+          </div>
+          <div id="fullTableWrap"></div>
+          <div class="pagination" id="listPagination"></div>
+        </div>
+      </div>
+
+      <div class="view" id="view-analysis">
+        <div class="stat-row" id="globalStats"></div>
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="highscoreTitle"></h2>
+          <div class="highscore-grid">
+            <div class="highscore-card">
+              <div class="hs-top">
+                <img
+                  class="hs-bg-img is-empty"
+                  id="hsMoneyBg"
+                  alt=""
+                  onerror="this.classList.add('is-empty')"
+                />
+                <div class="hs-bg-scrim"></div>
+                <div class="hs-content">
+                  <div class="hs-label">
+                    <span data-i18n="hsMoneyLabel"></span>
+                    <span
+                      data-icon="money"
+                      data-icon-class="hs-icon hs-icon-money"
+                    ></span>
+                  </div>
+                  <div class="hs-value accent" id="hsMoneyValue">—</div>
+                  <div class="hs-details" id="hsMoneyDetails"></div>
+                </div>
+              </div>
+              <button class="hs-toggle" data-metric="money"></button>
+              <div class="hs-list" id="hsMoneyList"></div>
+            </div>
+            <div class="highscore-card">
+              <div class="hs-top">
+                <img
+                  class="hs-bg-img is-empty"
+                  id="hsXPBg"
+                  alt=""
+                  onerror="this.classList.add('is-empty')"
+                />
+                <div class="hs-bg-scrim"></div>
+                <div class="hs-content">
+                  <div class="hs-label">
+                    <span data-i18n="hsXPLabel"></span>
+                    <span
+                      data-icon="xp"
+                      data-icon-class="hs-icon hs-icon-xp"
+                    ></span>
+                  </div>
+                  <div class="hs-value teal" id="hsXPValue">—</div>
+                  <div class="hs-details" id="hsXPDetails"></div>
+                </div>
+              </div>
+              <button class="hs-toggle" data-metric="xp"></button>
+              <div class="hs-list" id="hsXPList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="sub-tabs">
+            <button
+              class="active"
+              data-block="byMap"
+              data-i18n="subMap"
+            ></button>
+            <button data-block="byCondition" data-i18n="subCondition"></button>
+            <button data-block="byMonth" data-i18n="subMonth"></button>
+          </div>
+
+          <div class="analysis-block active" id="block-byMap">
+            <div class="chart-wrap"><canvas id="chartMap"></canvas></div>
+            <div id="tableMap"></div>
+          </div>
+          <div class="analysis-block" id="block-byCondition">
+            <div class="chart-wrap"><canvas id="chartCondition"></canvas></div>
+            <div id="tableCondition"></div>
+          </div>
+          <div class="analysis-block" id="block-byMonth">
+            <div class="chart-wrap"><canvas id="chartMonth"></canvas></div>
+            <div id="tableMonth"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-distribution">
+        <div class="highscore-grid">
+          <div class="highscore-card">
+            <div class="hs-label"><span data-i18n="distMapTitle"></span></div>
+            <div class="chart-wrap"><canvas id="chartMapDist"></canvas></div>
+            <div id="tableMapDist"></div>
+          </div>
+          <div class="highscore-card">
+            <div class="hs-label">
+              <span data-i18n="distConditionTitle"></span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartConditionDist"></canvas>
+            </div>
+            <div id="tableConditionDist"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-loot">
+        <div class="panel">
+          <div class="loot-total-card">
+            <div class="loot-total-label" data-i18n="lootTotalLabel"></div>
+            <div class="loot-total-value" id="lootTotalValue">—</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="lootTitle"></h2>
+          <div id="lootTableWrap"></div>
+          <span class="form-msg" id="lootMsg"></span>
+        </div>
+      </div>
+
+      <div class="view" id="view-trophy">
+        <div class="tc-grid" id="tcGrid"></div>
+      </div>
+
+      <div class="view" id="view-settings">
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="settingsLanguageTitle"></h2>
+          <div class="lang-toggle">
+            <button id="langDE" title="Deutsch">DE</button>
+            <button id="langEN" title="English">EN</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="settingsRankTitle"></h2>
+          <div class="settings-rank-row">
+            <img
+              class="rank-logo-preview is-empty"
+              id="rankPreviewImg"
+              alt=""
+              onerror="this.classList.add('is-empty')"
+            />
+            <select id="rankSelect"></select>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="settingsSoundTitle"></h2>
+          <div class="sound-row">
+            <label class="sound-toggle">
+              <input type="checkbox" id="soundEnabled" />
+              <span data-i18n="settingsSoundEnabled"></span>
+            </label>
+            <label class="sound-volume">
+              <span data-i18n="settingsSoundVolume"></span>
+              <input
+                type="range"
+                id="soundVolume"
+                min="0"
+                max="1"
+                step="0.05"
+              />
+            </label>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="settingsDataTitle"></h2>
+          <p class="panel-hint" data-i18n="settingsExportHint"></p>
+          <div class="export-row">
+            <a
+              class="btn"
+              href="/api/export?format=json"
+              download
+              data-i18n="exportJson"
+            ></a>
+            <a
+              class="btn ghost"
+              href="/api/export?format=csv"
+              download
+              data-i18n="exportCsv"
+            ></a>
+          </div>
+        </div>
+        <div class="panel danger-zone">
+          <h2 class="panel-title">
+            <span data-icon="alert" data-icon-class=""></span>
+            <span data-i18n="importTitle"></span>
+          </h2>
+          <p class="panel-hint" data-i18n="importHint"></p>
+
+          <div class="import-modes">
+            <label class="import-mode">
+              <input type="radio" name="importMode" value="merge" checked />
+              <span
+                ><b data-i18n="importModeMerge"></b
+                ><small data-i18n="importModeMergeDesc"></small
+              ></span>
+            </label>
+            <label class="import-mode">
+              <input type="radio" name="importMode" value="replace" />
+              <span
+                ><b data-i18n="importModeReplace"></b
+                ><small data-i18n="importModeReplaceDesc"></small
+              ></span>
+            </label>
+          </div>
+
+          <div class="field import-file">
+            <label for="importFile" data-i18n="importFileLabel"></label>
+            <input
+              type="file"
+              id="importFile"
+              accept=".json,.csv,application/json,text/csv"
+            />
+          </div>
+
+          <div class="import-preview hidden" id="importPreview"></div>
+
+          <div class="field import-confirm hidden" id="importConfirmRow">
+            <label for="importConfirm" id="importConfirmLabel"></label>
+            <input
+              type="text"
+              id="importConfirm"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn danger"
+              id="importBtn"
+              disabled
+            ></button>
+            <span class="form-msg" id="importMsg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-loadouts">
+        <div class="panel">
+          <h2 class="panel-title" data-i18n="loadoutsTitle"></h2>
+          <p class="panel-hint" data-i18n="loadoutsHint"></p>
+          <div id="loadoutsTableWrap"></div>
+          <span class="form-msg" id="loadoutsMsg"></span>
+        </div>
+      </div>
+
+      <div class="ticker-wrap">
+        <div class="ticker-label" data-i18n="tickerLabel"></div>
+        <div class="ticker-viewport">
+          <div class="ticker-track" id="tickerTrack"></div>
+        </div>
+      </div>
+      <footer class="app-footer">
+        v<span id="appVersion">%%VERSION%%</span>
+      </footer>
+    </div>
+
+    <div class="rc-overlay" id="rcOverlay">
+      <div class="rc-card" id="rcCard">
+        <div class="rc-corner-tl"></div>
+        <div class="rc-corner-tr"></div>
+        <div class="rc-corner-bl"></div>
+        <div class="rc-corner-br"></div>
+        <button class="rc-close" id="rcCloseBtn" data-i18n="rcClose"></button>
+
+        <div class="rc-banner">
+          <img
+            class="rc-banner-img"
+            id="rcBannerImg"
+            alt=""
+            onerror="this.style.display = 'none'"
+          />
+          <img
+            class="rc-banner-skull hidden"
+            id="rcBannerSkull"
+            src="/images/misc/icon_skull.webp"
+            alt=""
+            onerror="this.style.display = 'none'"
+          />
+          <div class="rc-scrim"></div>
+          <div class="rc-eyebrow" id="rcReportId">RUN-000</div>
+          <div class="rc-map-name" id="rcMapName">—</div>
+          <div class="rc-condition-badge" id="rcConditionBadge">
+            <img
+              id="rcConditionBadgeImg"
+              alt=""
+              onerror="
+                this.closest('.rc-condition-badge').style.display = 'none'
+              "
+            />
+          </div>
+        </div>
+
+        <div class="rc-inner">
+          <div class="rc-meta-row">
+            <span data-i18n="rcEyebrow"></span>
+            <span id="rcTimestamp">—</span>
+          </div>
+          <div class="rc-stamp" id="rcStamp" data-i18n="rcTopRun"></div>
+          <div class="rc-title">Round <span>Report</span></div>
+
+          <div class="rc-body">
+            <div class="rc-scan-mask"></div>
+            <div class="rc-scanline"></div>
+
+            <div class="rc-row">
+              <span class="rc-k" data-i18n="rcCondition"></span
+              ><span class="rc-v" id="rcConditionValue">—</span>
+            </div>
+            <div class="rc-row">
+              <span class="rc-k" data-i18n="rcMoney"></span
+              ><span class="rc-v money" id="rcMoney">0</span>
+            </div>
+            <div class="rc-row">
+              <span class="rc-k" data-i18n="rcXP"></span
+              ><span class="rc-v xp" id="rcXP">0</span>
+            </div>
+
+            <div class="rc-deltas">
+              <div class="rc-delta" id="rcDeltaMoney"></div>
+              <div class="rc-delta xp" id="rcDeltaXP"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rc-footer">
+          <button
+            class="btn ghost"
+            id="rcEditBtn"
+            data-i18n="rcEditBtn"
+          ></button>
+          <button
+            class="btn primary"
+            id="rcOkBtn"
+            data-i18n="rcArchiveBtn"
+          ></button>
         </div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="sub-tabs">
-        <button class="active" data-block="byMap" data-i18n="subMap"></button>
-        <button data-block="byCondition" data-i18n="subCondition"></button>
-        <button data-block="byMonth" data-i18n="subMonth"></button>
-      </div>
+    <script src="i18n.js"></script>
+    <script src="icons.js"></script>
+    <script src="trophy.js"></script>
+    <script>
+      const API = "/api/rounds";
+      const LOOT_API = "/api/loot";
+      const SETTINGS_API = "/api/settings";
+      const CONFIG_API = "/api/config";
+      let rounds = [];
+      let loot = [];
+      let charts = {};
+      let editingId = null;
+      let lootSaveTimers = {};
+      let listPage = 1;
+      let listSort = { metric: null, dir: -1 };
+      let rankCatalog = [];
+      let currentRank = null;
+      let rcCurrentRound = null;
 
-      <div class="analysis-block active" id="block-byMap">
-        <div class="chart-wrap"><canvas id="chartMap"></canvas></div>
-        <div id="tableMap"></div>
-      </div>
-      <div class="analysis-block" id="block-byCondition">
-        <div class="chart-wrap"><canvas id="chartCondition"></canvas></div>
-        <div id="tableCondition"></div>
-      </div>
-      <div class="analysis-block" id="block-byMonth">
-        <div class="chart-wrap"><canvas id="chartMonth"></canvas></div>
-        <div id="tableMonth"></div>
-      </div>
-    </div>
-  </div>
+      const $ = (sel) => document.querySelector(sel);
 
-  <div class="view" id="view-distribution">
-    <div class="highscore-grid">
-      <div class="highscore-card">
-        <div class="hs-label"><span data-i18n="distMapTitle"></span></div>
-        <div class="chart-wrap"><canvas id="chartMapDist"></canvas></div>
-        <div id="tableMapDist"></div>
-      </div>
-      <div class="highscore-card">
-        <div class="hs-label"><span data-i18n="distConditionTitle"></span></div>
-        <div class="chart-wrap"><canvas id="chartConditionDist"></canvas></div>
-        <div id="tableConditionDist"></div>
-      </div>
-    </div>
-  </div>
+      function applyIcons(root = document) {
+        root.querySelectorAll("[data-icon]").forEach((el) => {
+          el.outerHTML = icon(el.dataset.icon, el.dataset.iconClass || "");
+        });
+      }
 
-  <div class="view" id="view-loot">
-    <div class="panel">
-      <div class="loot-total-card">
-        <div class="loot-total-label" data-i18n="lootTotalLabel"></div>
-        <div class="loot-total-value" id="lootTotalValue">—</div>
-      </div>
-    </div>
-    <div class="panel">
-      <h2 class="panel-title" data-i18n="lootTitle"></h2>
-      <div id="lootTableWrap"></div>
-      <span class="form-msg" id="lootMsg"></span>
-    </div>
-  </div>
+      const FALLBACK_CONFIG = {
+        ui: {
+          defaultLanguage: null,
+          listPageSize: 20,
+          recentRows: 6,
+          highscoreTopN: 10,
+          distributionTopN: 5,
+          topRunFactor: 1.2,
+          deathMoneyThreshold: 0,
+          tickerSeconds: 40,
+        },
+        maps: [],
+        companyLogos: [],
+        badges: null,
+        badgeRules: {},
+        charts: { pieColors: ["rgba(247, 136, 47, 0.75)"] },
+        steamConfigured: false,
+      };
 
-  <div class="view" id="view-trophy">
-    <div class="tc-grid" id="tcGrid"></div>
-  </div>
+      let CONFIG = FALLBACK_CONFIG;
 
-  <div class="view" id="view-settings">
-    <div class="panel">
-      <h2 class="panel-title" data-i18n="settingsLanguageTitle"></h2>
-      <div class="lang-toggle">
-        <button id="langDE" title="Deutsch">DE</button>
-        <button id="langEN" title="English">EN</button>
-      </div>
-    </div>
-    <div class="panel">
-      <h2 class="panel-title" data-i18n="settingsRankTitle"></h2>
-      <div class="settings-rank-row">
-        <img class="rank-logo-preview is-empty" id="rankPreviewImg" alt="" onerror="this.classList.add('is-empty')">
-        <select id="rankSelect"></select>
-      </div>
-    </div>
-     <div class="panel">
-      <h2 class="panel-title" data-i18n="settingsSoundTitle"></h2>
-      <div class="sound-row">
-        <label class="sound-toggle">
-          <input type="checkbox" id="soundEnabled">
-          <span data-i18n="settingsSoundEnabled"></span>
-        </label>
-        <label class="sound-volume">
-          <span data-i18n="settingsSoundVolume"></span>
-          <input type="range" id="soundVolume" min="0" max="1" step="0.05">
-        </label>
-      </div>
-    </div>
-    <div class="panel">
-      <h2 class="panel-title" data-i18n="settingsDataTitle"></h2>
-      <p class="panel-hint" data-i18n="settingsExportHint"></p>
-      <div class="export-row">
-        <a class="btn" href="/api/export?format=json" download data-i18n="exportJson"></a>
-        <a class="btn ghost" href="/api/export?format=csv" download data-i18n="exportCsv"></a>
-      </div>
-    </div>
-    <div class="panel danger-zone">
-  <h2 class="panel-title">
-    <span data-icon="alert" data-icon-class=""></span>
-    <span data-i18n="importTitle"></span>
-  </h2>
-  <p class="panel-hint" data-i18n="importHint"></p>
+      async function loadConfig() {
+        try {
+          const res = await fetch(CONFIG_API);
+          if (!res.ok) throw new Error("config load failed");
+          const data = await res.json();
+          CONFIG = {
+            ...FALLBACK_CONFIG,
+            ...data,
+            ui: { ...FALLBACK_CONFIG.ui, ...(data.ui || {}) },
+            charts: { ...FALLBACK_CONFIG.charts, ...(data.charts || {}) },
+          };
+        } catch (err) {
+          CONFIG = FALLBACK_CONFIG;
+        }
+      }
 
-  <div class="import-modes">
-    <label class="import-mode">
-      <input type="radio" name="importMode" value="merge" checked>
-      <span><b data-i18n="importModeMerge"></b><small data-i18n="importModeMergeDesc"></small></span>
-    </label>
-    <label class="import-mode">
-      <input type="radio" name="importMode" value="replace">
-      <span><b data-i18n="importModeReplace"></b><small data-i18n="importModeReplaceDesc"></small></span>
-    </label>
-  </div>
+      const isDeath = (r) => Number(r.money) <= CONFIG.ui.deathMoneyThreshold;
 
-  <div class="field import-file">
-    <label for="importFile" data-i18n="importFileLabel"></label>
-    <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv">
-  </div>
+      let currentLang =
+        localStorage.getItem("arclog-lang") ||
+        (navigator.language.startsWith("de") ? "de" : "en");
 
-  <div class="import-preview hidden" id="importPreview"></div>
+      function t(key) {
+        return translations[currentLang][key];
+      }
+      function fmtMoney(n) {
+        return "$" + Number(n).toLocaleString(t("numberLocale"));
+      }
+      function fmtXP(n) {
+        return Number(n).toLocaleString(t("numberLocale"));
+      }
+      function formatDate(iso) {
+        if (!iso) return "";
+        const [y, m, d] = iso.split("-");
+        const dt = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+        return dt.toLocaleDateString(t("dateLocale"), { timeZone: "UTC" });
+      }
 
-  <div class="field import-confirm hidden" id="importConfirmRow">
-    <label for="importConfirm" id="importConfirmLabel"></label>
-    <input type="text" id="importConfirm" autocomplete="off" spellcheck="false">
-  </div>
+      function applyStaticTranslations() {
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        $("#f-map").placeholder = t("placeholderMap");
+        $("#f-condition").placeholder = t("placeholderCondition");
+        document.documentElement.lang = currentLang;
+        $("#langDE").classList.toggle("active", currentLang === "de");
+        $("#langEN").classList.toggle("active", currentLang === "en");
+        $("#entryPanelTitle").textContent = editingId
+          ? t("editTitle")
+          : t("entryTitle");
+        $("#submitBtn").textContent = editingId
+          ? t("updateBtn")
+          : t("submitBtn");
+        populateLoadoutSelect();
+        updateHsToggleLabels();
+        updateRankSelectPlaceholder();
+        updateRankCard();
+        updateImportUI();
+      }
 
-  <div class="form-actions">
-    <button type="button" class="btn danger" id="importBtn" disabled></button>
-    <span class="form-msg" id="importMsg"></span>
-  </div>
-  </div>
-  </div>
+      function setLang(lang) {
+        currentLang = lang;
+        localStorage.setItem("arclog-lang", lang);
+        applyStaticTranslations();
+        populateFilterOptions();
+        refreshAll();
+        if (lastSteamData) showSteamCard(lastSteamData);
+        if (rcCurrentRound)
+          openRoundCard(rcCurrentRound, { skipAnimation: true });
+      }
+      $("#langDE").addEventListener("click", () => setLang("de"));
+      $("#langEN").addEventListener("click", () => setLang("en"));
 
-  <div class="view" id="view-loadouts">
-  <div class="panel">
-    <h2 class="panel-title" data-i18n="loadoutsTitle"></h2>
-    <p class="panel-hint" data-i18n="loadoutsHint"></p>
-    <div id="loadoutsTableWrap"></div>
-    <span class="form-msg" id="loadoutsMsg"></span>
-  </div>
-</div>
+      function setStatus(state) {
+        const dot = $("#statusDot");
+        dot.classList.remove("ok", "err");
+        if (state) dot.classList.add(state);
+      }
 
-  <div class="ticker-wrap">
-    <div class="ticker-label" data-i18n="tickerLabel"></div>
-      <div class="ticker-viewport">
-      <div class="ticker-track" id="tickerTrack"></div>
-    </div>
-  </div>
-  <footer class="app-footer">v<span id="appVersion">%%VERSION%%</span></footer>
-</div>
+      function companyDisplayName(filename) {
+        return filename
+          .replace(/\.webp$/i, "")
+          .replace(/_Logo$/i, "")
+          .replace(/_/g, " ");
+      }
 
-<div class="rc-overlay" id="rcOverlay">
-  <div class="rc-card" id="rcCard">
-    <div class="rc-corner-tl"></div><div class="rc-corner-tr"></div><div class="rc-corner-bl"></div><div class="rc-corner-br"></div>
-    <button class="rc-close" id="rcCloseBtn" data-i18n="rcClose"></button>
-
-    <div class="rc-banner">
-      <img class="rc-banner-img" id="rcBannerImg" alt="" onerror="this.style.display='none'">
-      <img class="rc-banner-skull hidden" id="rcBannerSkull" src="/images/misc/icon_skull.webp" alt="" onerror="this.style.display='none'">
-      <div class="rc-scrim"></div>
-      <div class="rc-eyebrow" id="rcReportId">RUN-000</div>
-      <div class="rc-map-name" id="rcMapName">—</div>
-      <div class="rc-condition-badge" id="rcConditionBadge">
-        <img id="rcConditionBadgeImg" alt="" onerror="this.closest('.rc-condition-badge').style.display='none'">
-      </div>
-    </div>
-
-    <div class="rc-inner">
-      <div class="rc-meta-row">
-        <span data-i18n="rcEyebrow"></span>
-        <span id="rcTimestamp">—</span>
-      </div>
-      <div class="rc-stamp" id="rcStamp" data-i18n="rcTopRun"></div>
-      <div class="rc-title">Round <span>Report</span></div>
-
-      <div class="rc-body">
-        <div class="rc-scan-mask"></div>
-        <div class="rc-scanline"></div>
-
-        <div class="rc-row"><span class="rc-k" data-i18n="rcCondition"></span><span class="rc-v" id="rcConditionValue">—</span></div>
-        <div class="rc-row"><span class="rc-k" data-i18n="rcMoney"></span><span class="rc-v money" id="rcMoney">0</span></div>
-        <div class="rc-row"><span class="rc-k" data-i18n="rcXP"></span><span class="rc-v xp" id="rcXP">0</span></div>
-
-        <div class="rc-deltas">
-          <div class="rc-delta" id="rcDeltaMoney"></div>
-          <div class="rc-delta xp" id="rcDeltaXP"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="rc-footer">
-      <button class="btn ghost" id="rcEditBtn" data-i18n="rcEditBtn"></button>
-      <button class="btn primary" id="rcOkBtn" data-i18n="rcArchiveBtn"></button>
-    </div>
-  </div>
-</div>
-
-<script src="i18n.js"></script>
-<script src="icons.js"></script>
-<script src="trophy.js"></script>
-<script>
-const API = '/api/rounds';
-const LOOT_API = '/api/loot';
-const SETTINGS_API = '/api/settings';
-const CONFIG_API = '/api/config';
-let rounds = [];
-let loot = [];
-let charts = {};
-let editingId = null;
-let lootSaveTimers = {};
-let listPage = 1;
-let listSort = { metric: null, dir: -1 };
-let rankCatalog = [];
-let currentRank = null;
-let rcCurrentRound = null;
-
-const $ = sel => document.querySelector(sel);
-
-function applyIcons(root = document){
-  root.querySelectorAll('[data-icon]').forEach(el => {
-    el.outerHTML = icon(el.dataset.icon, el.dataset.iconClass || '');
-  });
-}
-
-const FALLBACK_CONFIG = {
-  ui: {
-    defaultLanguage: null,
-    listPageSize: 20,
-    recentRows: 6,
-    highscoreTopN: 10,
-    distributionTopN: 5,
-    topRunFactor: 1.2,
-    deathMoneyThreshold: 0,
-    tickerSeconds: 40
-  },
-  maps: [],
-  companyLogos: [],
-  badges: null,
-  badgeRules: {},
-  charts: { pieColors: ['rgba(247, 136, 47, 0.75)'] },
-  steamConfigured: false
-};
-
-let CONFIG = FALLBACK_CONFIG;
-
-async function loadConfig(){
-  try{
-    const res = await fetch(CONFIG_API);
-    if(!res.ok) throw new Error('config load failed');
-    const data = await res.json();
-    CONFIG = {
-      ...FALLBACK_CONFIG,
-      ...data,
-      ui: { ...FALLBACK_CONFIG.ui, ...(data.ui || {}) },
-      charts: { ...FALLBACK_CONFIG.charts, ...(data.charts || {}) }
-    };
-  }catch(err){
-    CONFIG = FALLBACK_CONFIG;
-  }
-}
-
-const isDeath = r => Number(r.money) <= CONFIG.ui.deathMoneyThreshold;
-
-let currentLang = localStorage.getItem('arclog-lang') || (navigator.language.startsWith('de') ? 'de' : 'en');
-
-function t(key){ return translations[currentLang][key]; }
-function fmtMoney(n){ return '$' + Number(n).toLocaleString(t('numberLocale')); }
-function fmtXP(n){ return Number(n).toLocaleString(t('numberLocale')); }
-function formatDate(iso){
-  if(!iso) return '';
-  const [y,m,d] = iso.split('-');
-  const dt = new Date(Date.UTC(Number(y), Number(m)-1, Number(d)));
-  return dt.toLocaleDateString(t('dateLocale'), { timeZone:'UTC' });
-}
-
-function applyStaticTranslations(){
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    el.textContent = t(el.dataset.i18n);
-  });
-  $('#f-map').placeholder = t('placeholderMap');
-  $('#f-condition').placeholder = t('placeholderCondition');
-  document.documentElement.lang = currentLang;
-  $('#langDE').classList.toggle('active', currentLang==='de');
-  $('#langEN').classList.toggle('active', currentLang==='en');
-  $('#entryPanelTitle').textContent = editingId ? t('editTitle') : t('entryTitle');
-  $('#submitBtn').textContent = editingId ? t('updateBtn') : t('submitBtn');
-  populateLoadoutSelect();
-  updateHsToggleLabels();
-  updateRankSelectPlaceholder();
-  updateRankCard();
-  updateImportUI();
-}
-
-function setLang(lang){
-  currentLang = lang;
-  localStorage.setItem('arclog-lang', lang);
-  applyStaticTranslations();
-  populateFilterOptions();
-  refreshAll();
-  if(lastSteamData) showSteamCard(lastSteamData);
-  if(rcCurrentRound) openRoundCard(rcCurrentRound, { skipAnimation:true });
-}
-$('#langDE').addEventListener('click', ()=>setLang('de'));
-$('#langEN').addEventListener('click', ()=>setLang('en'));
-
-function setStatus(state){
-  const dot = $('#statusDot');
-  dot.classList.remove('ok','err');
-  if(state) dot.classList.add(state);
-}
-
-function companyDisplayName(filename){
-  return filename
-    .replace(/\.webp$/i, '')
-    .replace(/_Logo$/i, '')
-    .replace(/_/g, ' ');
-}
-
-function renderTicker(){
-  const track = $('#tickerTrack');
-  const logos = CONFIG.companyLogos || [];
-  if(!track || logos.length === 0) return;
-  track.style.animationDuration = CONFIG.ui.tickerSeconds + 's';
-  const itemHTML = logos.map(file => `
+      function renderTicker() {
+        const track = $("#tickerTrack");
+        const logos = CONFIG.companyLogos || [];
+        if (!track || logos.length === 0) return;
+        track.style.animationDuration = CONFIG.ui.tickerSeconds + "s";
+        const itemHTML = logos
+          .map(
+            (file) => `
     <img src="/images/companies/${encodeURIComponent(file)}" alt="${escapeHTML(companyDisplayName(file))}"
          title="${escapeHTML(companyDisplayName(file))}" loading="lazy" onerror="this.remove()">
-  `).join('');
-  track.innerHTML = itemHTML + itemHTML;
-}
+  `,
+          )
+          .join("");
+        track.innerHTML = itemHTML + itemHTML;
+      }
 
-function renderMapOptions(){
-  const list = $('#mapOptions');
-  if(!list) return;
-  list.innerHTML = (CONFIG.maps || []).map(m=>`<option value="${escapeHTML(m)}">`).join('');
-}
+      function renderMapOptions() {
+        const list = $("#mapOptions");
+        if (!list) return;
+        list.innerHTML = (CONFIG.maps || [])
+          .map((m) => `<option value="${escapeHTML(m)}">`)
+          .join("");
+      }
 
-function renderTypeOptions(){
-  const list = $('#typeOptions');
-  if(!list) return;
-  list.innerHTML = (CONFIG.roundTypes || []).map(m=>`<option value="${escapeHTML(m)}">`).join('');
-}
+      function renderTypeOptions() {
+        const list = $("#typeOptions");
+        if (!list) return;
+        list.innerHTML = (CONFIG.roundTypes || [])
+          .map((m) => `<option value="${escapeHTML(m)}">`)
+          .join("");
+      }
 
-async function loadRounds(){
-  const res = await fetch(API);
-  if(!res.ok) throw new Error('load failed');
-  rounds = await res.json();
-}
-async function createRound(entry){
-  const res = await fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      round_number: entry.number,
-      round_date: entry.date,
-      round_time: entry.time,
-      map: entry.map,
-      map_condition: entry.condition,
-      money: entry.money,
-      xp: entry.xp,
-      loadout: entry.loadout,
-      squad_size: entry.squad_size,
-      round_type: entry.round_type,
-      comment: entry.comment
-    })
-  });
-  if(!res.ok) throw new Error('save failed');
-  return res.json();
-}
-async function updateRound(id, entry){
-  const res = await fetch(API + '/' + id, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      round_number: entry.number,
-      round_date: entry.date,
-      round_time: entry.time,
-      map: entry.map,
-      map_condition: entry.condition,
-      money: entry.money,
-      xp: entry.xp,
-      loadout: entry.loadout,
-      squad_size: entry.squad_size,
-      round_type: entry.round_type,
-      comment: entry.comment
-    })
-  });
-  if(!res.ok) throw new Error('update failed');
-  return res.json();
-}
-async function deleteRound(id){
-  const res = await fetch(API + '/' + id, { method: 'DELETE' });
-  if(!res.ok) throw new Error('delete failed');
-}
+      async function loadRounds() {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error("load failed");
+        rounds = await res.json();
+      }
+      async function createRound(entry) {
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            round_number: entry.number,
+            round_date: entry.date,
+            round_time: entry.time,
+            map: entry.map,
+            map_condition: entry.condition,
+            money: entry.money,
+            xp: entry.xp,
+            loadout: entry.loadout,
+            squad_size: entry.squad_size,
+            round_type: entry.round_type,
+            comment: entry.comment,
+          }),
+        });
+        if (!res.ok) throw new Error("save failed");
+        return res.json();
+      }
+      async function updateRound(id, entry) {
+        const res = await fetch(API + "/" + id, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            round_number: entry.number,
+            round_date: entry.date,
+            round_time: entry.time,
+            map: entry.map,
+            map_condition: entry.condition,
+            money: entry.money,
+            xp: entry.xp,
+            loadout: entry.loadout,
+            squad_size: entry.squad_size,
+            round_type: entry.round_type,
+            comment: entry.comment,
+          }),
+        });
+        if (!res.ok) throw new Error("update failed");
+        return res.json();
+      }
+      async function deleteRound(id) {
+        const res = await fetch(API + "/" + id, { method: "DELETE" });
+        if (!res.ok) throw new Error("delete failed");
+      }
 
-async function loadLoot(){
-  const res = await fetch(LOOT_API);
-  if(!res.ok) throw new Error('loot load failed');
-  loot = await res.json();
-}
-async function saveLootAmount(key, amount){
-  const res = await fetch(LOOT_API + '/' + encodeURIComponent(key), {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount })
-  });
-  if(!res.ok) throw new Error('loot save failed');
-  return res.json();
-}
-let loadouts = [];
+      async function loadLoot() {
+        const res = await fetch(LOOT_API);
+        if (!res.ok) throw new Error("loot load failed");
+        loot = await res.json();
+      }
+      async function saveLootAmount(key, amount) {
+        const res = await fetch(LOOT_API + "/" + encodeURIComponent(key), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount }),
+        });
+        if (!res.ok) throw new Error("loot save failed");
+        return res.json();
+      }
+      let loadouts = [];
 
-async function loadLoadouts(){
-  const res = await fetch('/api/loadouts');
-  if(!res.ok) throw new Error('loadouts load failed');
-  loadouts = await res.json();
-}
+      async function loadLoadouts() {
+        const res = await fetch("/api/loadouts");
+        if (!res.ok) throw new Error("loadouts load failed");
+        loadouts = await res.json();
+      }
 
-function populateLoadoutSelect(){
-  const sel = $('#f-loadout-preset');
-  if(!sel) return;
-  sel.innerHTML = `<option value="">${t('loadoutNone')}</option>` +
-    loadouts.map(l => `<option value="${l.slot}">${escapeHTML(l.name)} (${fmtMoney(l.value)})</option>`).join('');
-}
+      function populateLoadoutSelect() {
+        const sel = $("#f-loadout-preset");
+        if (!sel) return;
+        sel.innerHTML =
+          `<option value="">${t("loadoutNone")}</option>` +
+          loadouts
+            .map(
+              (l) =>
+                `<option value="${l.slot}">${escapeHTML(l.name)} (${fmtMoney(l.value)})</option>`,
+            )
+            .join("");
+      }
 
-$('#f-loadout-preset').addEventListener('change', e => {
-  const l = loadouts.find(x => String(x.slot) === e.target.value);
-  if(l) $('#f-loadout').value = l.value;
-});
+      $("#f-loadout-preset").addEventListener("change", (e) => {
+        const l = loadouts.find((x) => String(x.slot) === e.target.value);
+        if (l) $("#f-loadout").value = l.value;
+      });
 
-function renderLoadouts(){
-  $('#loadoutsTableWrap').innerHTML = `
+      function renderLoadouts() {
+        $("#loadoutsTableWrap").innerHTML = `
     <table>
-      <thead><tr><th>#</th><th>${t('thName')}</th><th class="center">${t('thValue')}</th></tr></thead>
-      <tbody>${loadouts.map(l => `
+      <thead><tr><th>#</th><th>${t("thName")}</th><th class="center">${t("thValue")}</th></tr></thead>
+      <tbody>${loadouts
+        .map(
+          (l) => `
         <tr>
           <td>${l.slot}</td>
           <td><input type="text" class="loot-amount-input loadout-name" style="width:220px;text-align:left"
-               maxlength="50" data-slot="${l.slot}" value="${escapeHTML(l.name)}"></td>
+     maxlength="50" data-slot="${l.slot}" value="${escapeHTML(l.name)}"></td>
           <td class="num"><input type="number" class="loot-amount-input loadout-value" style="width:130px"
                min="0" step="1" data-slot="${l.slot}" value="${l.value}"></td>
-        </tr>`).join('')}
+        </tr>`,
+        )
+        .join("")}
       </tbody>
     </table>`;
-  document.querySelectorAll('#loadoutsTableWrap input').forEach(input => {
-    input.addEventListener('input', () => {
-      const slot = Number(input.dataset.slot);
-      const l = loadouts.find(x => x.slot === slot);
-      const row = input.closest('tr');
-      l.name = row.querySelector('.loadout-name').value.trim();
-      l.value = Math.max(0, Math.round(Number(row.querySelector('.loadout-value').value) || 0));
-      clearTimeout(lootSaveTimers['lo' + slot]);
-      lootSaveTimers['lo' + slot] = setTimeout(() => saveLoadout(l), 400);
-    });
-  });
-}
+        document
+          .querySelectorAll("#loadoutsTableWrap input")
+          .forEach((input) => {
+            input.addEventListener("input", () => {
+              const slot = Number(input.dataset.slot);
+              const l = loadouts.find((x) => x.slot === slot);
+              const row = input.closest("tr");
+              l.name = row.querySelector(".loadout-name").value.trim();
+              l.value = Math.max(
+                0,
+                Math.round(
+                  Number(row.querySelector(".loadout-value").value) || 0,
+                ),
+              );
+              clearTimeout(lootSaveTimers["lo" + slot]);
+              lootSaveTimers["lo" + slot] = setTimeout(
+                () => saveLoadout(l),
+                400,
+              );
+            });
+          });
+      }
 
-async function saveLoadout(l){
-  if(!l.name) return;
-  try{
-    const res = await fetch('/api/loadouts/' + l.slot, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: l.name, value: l.value })
-    });
-    if(!res.ok) throw new Error('save failed');
-    populateLoadoutSelect();
-    setStatus('ok');
-  }catch(err){
-    const msg = $('#loadoutsMsg');
-    msg.textContent = t('loadoutSaveError');
-    msg.classList.remove('ok');
-    msg.classList.add('err','show');
-    setTimeout(()=>msg.classList.remove('show'), 2200);
-    setStatus('err');
-  }
-}
+      async function saveLoadout(l) {
+        if (!l.name) return;
+        try {
+          const res = await fetch("/api/loadouts/" + l.slot, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: l.name, value: l.value }),
+          });
+          if (!res.ok) throw new Error("save failed");
+          populateLoadoutSelect();
+          setStatus("ok");
+        } catch (err) {
+          const msg = $("#loadoutsMsg");
+          msg.textContent = t("loadoutSaveError");
+          msg.classList.remove("ok");
+          msg.classList.add("err", "show");
+          setTimeout(() => msg.classList.remove("show"), 2200);
+          setStatus("err");
+        }
+      }
 
-function rankImgSrc(key){ return '/images/ranks/' + key + '.webp'; }
+      function rankImgSrc(key) {
+        return "/images/ranks/" + key + ".webp";
+      }
 
-async function loadSettings(){
-  const res = await fetch(SETTINGS_API);
-  if(!res.ok) throw new Error('settings load failed');
-  const data = await res.json();
-  rankCatalog = data.ranks || [];
-  currentRank = data.rank || null;
-}
+      async function loadSettings() {
+        const res = await fetch(SETTINGS_API);
+        if (!res.ok) throw new Error("settings load failed");
+        const data = await res.json();
+        rankCatalog = data.ranks || [];
+        currentRank = data.rank || null;
+      }
 
-async function saveRank(rank){
-  const res = await fetch(SETTINGS_API + '/rank', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ rank: rank || null })
-  });
-  if(!res.ok) throw new Error('rank save failed');
-  return res.json();
-}
+      async function saveRank(rank) {
+        const res = await fetch(SETTINGS_API + "/rank", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rank: rank || null }),
+        });
+        if (!res.ok) throw new Error("rank save failed");
+        return res.json();
+      }
 
-function updateRankSelectPlaceholder(){
-  const placeholderOpt = $('#rankSelect') && $('#rankSelect').querySelector('option[value=""]');
-  if(placeholderOpt) placeholderOpt.textContent = t('profileRankPlaceholder');
-}
+      function updateRankSelectPlaceholder() {
+        const placeholderOpt =
+          $("#rankSelect") &&
+          $("#rankSelect").querySelector('option[value=""]');
+        if (placeholderOpt)
+          placeholderOpt.textContent = t("profileRankPlaceholder");
+      }
 
-function populateRankSelect(){
-  const select = $('#rankSelect');
-  if(!select) return;
-  select.innerHTML = `<option value="">${t('profileRankPlaceholder')}</option>` +
-    rankCatalog.map(r => `<option value="${escapeHTML(r.key)}">${escapeHTML(r.name)}</option>`).join('');
-  select.value = currentRank || '';
-}
+      function populateRankSelect() {
+        const select = $("#rankSelect");
+        if (!select) return;
+        select.innerHTML =
+          `<option value="">${t("profileRankPlaceholder")}</option>` +
+          rankCatalog
+            .map(
+              (r) =>
+                `<option value="${escapeHTML(r.key)}">${escapeHTML(r.name)}</option>`,
+            )
+            .join("");
+        select.value = currentRank || "";
+      }
 
-function rankName(key){
-  const found = rankCatalog.find(r => r.key === key);
-  return found ? found.name : null;
-}
+      function rankName(key) {
+        const found = rankCatalog.find((r) => r.key === key);
+        return found ? found.name : null;
+      }
 
-function updateRankLogo(){
-  const img = $('#rankPreviewImg');
-  if(img){
-    if(currentRank){
-      img.classList.remove('is-empty');
-      img.src = rankImgSrc(currentRank);
-    } else {
-      img.classList.add('is-empty');
-      img.removeAttribute('src');
-    }
-  }
-  updateRankCard();
-}
+      function updateRankLogo() {
+        const img = $("#rankPreviewImg");
+        if (img) {
+          if (currentRank) {
+            img.classList.remove("is-empty");
+            img.src = rankImgSrc(currentRank);
+          } else {
+            img.classList.add("is-empty");
+            img.removeAttribute("src");
+          }
+        }
+        updateRankCard();
+      }
 
-function updateRankCard(){
-  const icon = $('#rankCardIcon');
-  const value = $('#rankCardValue');
-  if(!icon || !value) return;
-  if(currentRank){
-    icon.classList.remove('is-empty');
-    icon.src = rankImgSrc(currentRank);
-    value.textContent = rankName(currentRank) || currentRank;
-  } else {
-    icon.classList.add('is-empty');
-    icon.removeAttribute('src');
-    value.textContent = t('profileRankNone');
-  }
-}
+      function updateRankCard() {
+        const icon = $("#rankCardIcon");
+        const value = $("#rankCardValue");
+        if (!icon || !value) return;
+        if (currentRank) {
+          icon.classList.remove("is-empty");
+          icon.src = rankImgSrc(currentRank);
+          value.textContent = rankName(currentRank) || currentRank;
+        } else {
+          icon.classList.add("is-empty");
+          icon.removeAttribute("src");
+          value.textContent = t("profileRankNone");
+        }
+      }
 
-function renderProfile(){
-  populateRankSelect();
-  updateRankLogo();
-}
+      function renderProfile() {
+        populateRankSelect();
+        updateRankLogo();
+      }
 
-$('#rankSelect') && $('#rankSelect').addEventListener('change', async e=>{
-  const newRank = e.target.value || null;
-  const previous = currentRank;
-  currentRank = newRank;
-  updateRankLogo();
-  try{
-    await saveRank(newRank);
-    setStatus('ok');
-  }catch(err){
-    currentRank = previous;
-    populateRankSelect();
-    updateRankLogo();
-    setStatus('err');
-  }
-});
+      $("#rankSelect") &&
+        $("#rankSelect").addEventListener("change", async (e) => {
+          const newRank = e.target.value || null;
+          const previous = currentRank;
+          currentRank = newRank;
+          updateRankLogo();
+          try {
+            await saveRank(newRank);
+            setStatus("ok");
+          } catch (err) {
+            currentRank = previous;
+            populateRankSelect();
+            updateRankLogo();
+            setStatus("err");
+          }
+        });
 
-const STEAM_STATUS_CLASSES = [
-  'steam-online','steam-busy','steam-away','steam-snooze',
-  'steam-looking_to_trade','steam-looking_to_play','steam-offline'
-];
+      const STEAM_STATUS_CLASSES = [
+        "steam-online",
+        "steam-busy",
+        "steam-away",
+        "steam-snooze",
+        "steam-looking_to_trade",
+        "steam-looking_to_play",
+        "steam-offline",
+      ];
 
-let lastSteamData = null;
+      let lastSteamData = null;
 
-const STEAM_FLAG = 'arclog-steam-configured';
+      const STEAM_FLAG = "arclog-steam-configured";
 
-function showSteamLoading(){
-  const card = $('#steamCard');
-  if(!card) return;
-  card.classList.add('is-loading');
-  card.classList.remove('hidden');
-}
+      function showSteamLoading() {
+        const card = $("#steamCard");
+        if (!card) return;
+        card.classList.add("is-loading");
+        card.classList.remove("hidden");
+      }
 
-function hideSteamCard(){
-  const card = $('#steamCard');
-  if(card){
-    card.classList.remove('is-loading');
-    card.classList.add('hidden');
-  }
-}
+      function hideSteamCard() {
+        const card = $("#steamCard");
+        if (card) {
+          card.classList.remove("is-loading");
+          card.classList.add("hidden");
+        }
+      }
 
-function showSteamCard(data){
-  lastSteamData = data;
-  const card = $('#steamCard');
-  if(!card) return;
-  card.classList.remove('is-loading');
-  card.classList.remove('hidden');
+      function showSteamCard(data) {
+        lastSteamData = data;
+        const card = $("#steamCard");
+        if (!card) return;
+        card.classList.remove("is-loading");
+        card.classList.remove("hidden");
 
-  $('#steamName').textContent = data.name || '—';
+        $("#steamName").textContent = data.name || "—";
 
-  const avatar = $('#steamAvatar');
-  if(avatar){
-    if(data.avatar){
-      avatar.src = data.avatar;
-      avatar.classList.remove('is-empty');
-    } else {
-      avatar.classList.add('is-empty');
-      avatar.removeAttribute('src');
-    }
-  }
+        const avatar = $("#steamAvatar");
+        if (avatar) {
+          if (data.avatar) {
+            avatar.src = data.avatar;
+            avatar.classList.remove("is-empty");
+          } else {
+            avatar.classList.add("is-empty");
+            avatar.removeAttribute("src");
+          }
+        }
 
-  const dot = $('#steamStatusDot');
-  const text = $('#steamStatusText');
-  const statusRow = $('#steamStatusRow');
-  const status = data.status || 'offline';
-  if(dot && text && statusRow){
-    STEAM_STATUS_CLASSES.forEach(c=>dot.classList.remove(c));
-    dot.classList.add('steam-' + status);
-    text.textContent = t('steamStatus_' + status) || status;
-    statusRow.classList.remove('hidden');
-  }
-}
+        const dot = $("#steamStatusDot");
+        const text = $("#steamStatusText");
+        const statusRow = $("#steamStatusRow");
+        const status = data.status || "offline";
+        if (dot && text && statusRow) {
+          STEAM_STATUS_CLASSES.forEach((c) => dot.classList.remove(c));
+          dot.classList.add("steam-" + status);
+          text.textContent = t("steamStatus_" + status) || status;
+          statusRow.classList.remove("hidden");
+        }
+      }
 
-async function loadSteamProfile(){
-  if(!CONFIG.steamConfigured){ hideSteamCard(); return; }
-  showSteamLoading();
-  try{
-    const res = await fetch('/api/steam/profile');
-    if(!res.ok){ hideSteamCard(); return; }
-    const data = await res.json();
-    if(!data.configured || data.error){ hideSteamCard(); return; }
-    showSteamCard(data);
-  }catch(err){
-    hideSteamCard();
-  }
-}
+      async function loadSteamProfile() {
+        if (!CONFIG.steamConfigured) {
+          hideSteamCard();
+          return;
+        }
+        showSteamLoading();
+        try {
+          const res = await fetch("/api/steam/profile");
+          if (!res.ok) {
+            hideSteamCard();
+            return;
+          }
+          const data = await res.json();
+          if (!data.configured || data.error) {
+            hideSteamCard();
+            return;
+          }
+          showSteamCard(data);
+        } catch (err) {
+          hideSteamCard();
+        }
+      }
 
-document.querySelectorAll('nav.tabs button').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-    $('#view-'+btn.dataset.view).classList.add('active');
-    if(btn.dataset.view==='analysis') renderAnalysis();
-    if(btn.dataset.view==='list') renderFullTable();
-    if(btn.dataset.view==='distribution') renderDistribution();
-    if(btn.dataset.view==='loot') renderLoot();
-    if(btn.dataset.view==='trophy') renderTrophy();
-    if(btn.dataset.view==='loadouts') renderLoadouts();
-  });
-});
-document.querySelectorAll('.sub-tabs button').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.sub-tabs button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.analysis-block').forEach(b=>b.classList.remove('active'));
-    $('#block-'+btn.dataset.block).classList.add('active');
-  });
-});
+      document.querySelectorAll("nav.tabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("nav.tabs button")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document
+            .querySelectorAll(".view")
+            .forEach((v) => v.classList.remove("active"));
+          $("#view-" + btn.dataset.view).classList.add("active");
+          if (btn.dataset.view === "analysis") renderAnalysis();
+          if (btn.dataset.view === "list") renderFullTable();
+          if (btn.dataset.view === "distribution") renderDistribution();
+          if (btn.dataset.view === "loot") renderLoot();
+          if (btn.dataset.view === "trophy") renderTrophy();
+          if (btn.dataset.view === "loadouts") renderLoadouts();
+        });
+      });
+      document.querySelectorAll(".sub-tabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".sub-tabs button")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document
+            .querySelectorAll(".analysis-block")
+            .forEach((b) => b.classList.remove("active"));
+          $("#block-" + btn.dataset.block).classList.add("active");
+        });
+      });
 
-const form = $('#roundForm');
-function nextNumber(){
-  if(rounds.length===0) return 1;
-  return Math.max(...rounds.map(r=>Number(r.number)||0)) + 1;
-}
-function prefillForm(){
-  $('#f-number').value = nextNumber();
-  const now = new Date();
-  $('#f-date').value = now.toISOString().slice(0,10);
-  $('#f-time').value = now.toTimeString().slice(0,5);
-}
+      const form = $("#roundForm");
+      function nextNumber() {
+        if (rounds.length === 0) return 1;
+        return Math.max(...rounds.map((r) => Number(r.number) || 0)) + 1;
+      }
+      function prefillForm() {
+        $("#f-number").value = nextNumber();
+        const now = new Date();
+        $("#f-date").value = now.toISOString().slice(0, 10);
+        $("#f-time").value = now.toTimeString().slice(0, 5);
+      }
 
-function showMsg(text, kind){
-  const msg = $('#formMsg');
-  msg.textContent = text;
-  msg.classList.remove('ok','err');
-  msg.classList.add(kind, 'show');
-  setTimeout(()=>msg.classList.remove('show'), 2200);
-}
+      function showMsg(text, kind) {
+        const msg = $("#formMsg");
+        msg.textContent = text;
+        msg.classList.remove("ok", "err");
+        msg.classList.add(kind, "show");
+        setTimeout(() => msg.classList.remove("show"), 2200);
+      }
 
-function enterEditMode(round){
-  editingId = round.id;
-  $('#f-number').value = round.number;
-  $('#f-date').value = round.date;
-  $('#f-time').value = round.time;
-  $('#f-map').value = round.map;
-  $('#f-condition').value = round.condition;
-  $('#f-money').value = round.money;
-  $('#f-xp').value = round.xp;
-  $('#f-loadout').value = round.loadout ?? '';
-  $('#f-squad').value   = round.squadSize ?? '';
-  $('#f-type').value    = round.type ?? '';
-  $('#f-comment').value = round.comment ?? '';
-  $('#entryPanelTitle').textContent = t('editTitle');
-  $('#submitBtn').textContent = t('updateBtn');
-  $('#cancelEditBtn').classList.remove('hidden');
+      function enterEditMode(round) {
+        editingId = round.id;
+        $("#f-number").value = round.number;
+        $("#f-date").value = round.date;
+        $("#f-time").value = round.time;
+        $("#f-map").value = round.map;
+        $("#f-condition").value = round.condition;
+        $("#f-money").value = round.money;
+        $("#f-xp").value = round.xp;
+        $("#f-loadout").value = round.loadout ?? "";
+        $("#f-squad").value = round.squadSize ?? "";
+        $("#f-type").value = round.type ?? "";
+        $("#f-comment").value = round.comment ?? "";
+        $("#entryPanelTitle").textContent = t("editTitle");
+        $("#submitBtn").textContent = t("updateBtn");
+        $("#cancelEditBtn").classList.remove("hidden");
 
-  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
-  $('nav.tabs button[data-view="entry"]').classList.add('active');
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  $('#view-entry').classList.add('active');
+        document
+          .querySelectorAll("nav.tabs button")
+          .forEach((b) => b.classList.remove("active"));
+        $('nav.tabs button[data-view="entry"]').classList.add("active");
+        document
+          .querySelectorAll(".view")
+          .forEach((v) => v.classList.remove("active"));
+        $("#view-entry").classList.add("active");
 
-  $('#roundForm').scrollIntoView({ behavior:'smooth', block:'start' });
-}
+        $("#roundForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
-function exitEditMode(){
-  editingId = null;
-  form.reset();
-  prefillForm();
-  $('#f-money').value='';
-  $('#f-xp').value='';
-  $('#entryPanelTitle').textContent = t('entryTitle');
-  $('#submitBtn').textContent = t('submitBtn');
-  $('#cancelEditBtn').classList.add('hidden');
-}
+      function exitEditMode() {
+        editingId = null;
+        form.reset();
+        prefillForm();
+        $("#f-money").value = "";
+        $("#f-xp").value = "";
+        $("#entryPanelTitle").textContent = t("entryTitle");
+        $("#submitBtn").textContent = t("submitBtn");
+        $("#cancelEditBtn").classList.add("hidden");
+      }
 
-$('#cancelEditBtn').addEventListener('click', ()=>{
-  exitEditMode();
-});
+      $("#cancelEditBtn").addEventListener("click", () => {
+        exitEditMode();
+      });
 
-const optInt = sel => {
-  const v = $(sel).value;
-  return v === '' ? null : Number(v);
-};
+      const optInt = (sel) => {
+        const v = $(sel).value;
+        return v === "" ? null : Number(v);
+      };
 
-form.addEventListener('submit', async e=>{
-  e.preventDefault();
-  const submitBtn = $('#submitBtn');
-  submitBtn.disabled = true;
-  const isEditing = !!editingId;
-  const entry = {
-    number: Number($('#f-number').value),
-    date: $('#f-date').value,
-    time: $('#f-time').value,
-    map: $('#f-map').value.trim(),
-    condition: $('#f-condition').value.trim(),
-    money: Number($('#f-money').value),
-    xp: Number($('#f-xp').value),
-    loadout: optInt('#f-loadout'),
-    squad_size: optInt('#f-squad'),
-    round_type: $('#f-type').value.trim(),
-    comment: $('#f-comment').value.trim()
-  };
-  try{
-    if(isEditing){
-      await updateRound(editingId, entry);
-    } else {
-      await createRound(entry);
-    }
-    await loadRounds();
-    exitEditMode();
-    showMsg(isEditing ? t('msgUpdated') : t('msgSaved'), 'ok');
-    setStatus('ok');
-    refreshAll();
-  }catch(err){
-    showMsg(isEditing ? t('msgUpdateError') : t('msgSaveError'), 'err');
-    setStatus('err');
-  }finally{
-    submitBtn.disabled = false;
-  }
-});
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = $("#submitBtn");
+        submitBtn.disabled = true;
+        const isEditing = !!editingId;
+        const entry = {
+          number: Number($("#f-number").value),
+          date: $("#f-date").value,
+          time: $("#f-time").value,
+          map: $("#f-map").value.trim(),
+          condition: $("#f-condition").value.trim(),
+          money: Number($("#f-money").value),
+          xp: Number($("#f-xp").value),
+          loadout: optInt("#f-loadout"),
+          squad_size: optInt("#f-squad"),
+          round_type: $("#f-type").value.trim(),
+          comment: $("#f-comment").value.trim(),
+        };
+        try {
+          if (isEditing) {
+            await updateRound(editingId, entry);
+          } else {
+            await createRound(entry);
+          }
+          await loadRounds();
+          exitEditMode();
+          showMsg(isEditing ? t("msgUpdated") : t("msgSaved"), "ok");
+          setStatus("ok");
+          refreshAll();
+        } catch (err) {
+          showMsg(isEditing ? t("msgUpdateError") : t("msgSaveError"), "err");
+          setStatus("err");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
 
-function sortedRounds(list){
-  return [...list].sort((a,b)=>{
-    const da = a.date+ 'T'+(a.time||'00:00');
-    const db = b.date+ 'T'+(b.time||'00:00');
-    if(da!==db) return db.localeCompare(da);
-    return (b.number||0)-(a.number||0);
-  });
-}
+      function sortedRounds(list) {
+        return [...list].sort((a, b) => {
+          const da = a.date + "T" + (a.time || "00:00");
+          const db = b.date + "T" + (b.time || "00:00");
+          if (da !== db) return db.localeCompare(da);
+          return (b.number || 0) - (a.number || 0);
+        });
+      }
 
-function mapThumbHTML(r){
-  return `
+      function mapThumbHTML(r) {
+        return `
     <div class="map-thumb-wrap">
       <img class="map-thumb" src="${mapImgSrc(r.map)}" alt="" loading="lazy" onerror="this.remove()">
-      ${isDeath(r) ? `<img class="map-thumb-skull" src="/images/misc/icon_skull.webp" alt="" loading="lazy" onerror="this.remove()">` : ''}
+      ${isDeath(r) ? `<img class="map-thumb-skull" src="/images/misc/icon_skull.webp" alt="" loading="lazy" onerror="this.remove()">` : ""}
     </div>
   `;
-}
+      }
 
-function sortTh(metric, label){
-  const active = listSort.metric === metric;
-  const arrow = active ? (listSort.dir === 1 ? '▲' : '▼') : '↕';
-  const aria = active ? (listSort.dir === 1 ? 'ascending' : 'descending') : 'none';
-  return `<th class="center" aria-sort="${aria}"><button type="button" class="th-sort${active ? ' active' : ''}" data-sort="${metric}">${label}<span class="th-sort-arrow">${arrow}</span></button></th>`;
-}
+      function sortTh(metric, label) {
+        const active = listSort.metric === metric;
+        const arrow = active ? (listSort.dir === 1 ? "▲" : "▼") : "↕";
+        const aria = active
+          ? listSort.dir === 1
+            ? "ascending"
+            : "descending"
+          : "none";
+        return `<th class="center" aria-sort="${aria}"><button type="button" class="th-sort${active ? " active" : ""}" data-sort="${metric}">${label}<span class="th-sort-arrow">${arrow}</span></button></th>`;
+      }
 
-function tableHTML(list, opts){
-  opts = opts || {};
-  const sortable = opts.sortable === true;
-  const editable = opts.editable !== false;
-  if(list.length===0){
-    return '<div class="empty-state">' + t('emptyState') + '</div>';
-  }
-  const rows = list.map(r=>`
+      function tableHTML(list, opts) {
+        opts = opts || {};
+        const sortable = opts.sortable === true;
+        const editable = opts.editable !== false;
+        if (list.length === 0) {
+          return '<div class="empty-state">' + t("emptyState") + "</div>";
+        }
+        const rows = list
+          .map(
+            (r) => `
     <tr data-id="${r.id}" class="rc-row-trigger">
       <td>${r.number}</td>
       <td>${formatDate(r.date)}</td>
-      <td>${r.time||''}</td>
+      <td>${r.time || ""}</td>
       <td><div class="cell-with-icon">${mapThumbHTML(r)}${escapeHTML(r.map)}</div></td>
       <td><div class="cell-with-icon"><img class="condition-thumb" src="${conditionImgSrc(r.condition)}" alt="" loading="lazy" onerror="this.remove()">${escapeHTML(r.condition)}</div></td>
       <td class="money">${fmtMoney(r.money)}</td>
       <td class="xp">${fmtXP(r.xp)}</td>
-      ${editable? `<td class="actions"><button class="edit" data-id="${r.id}">${t('edit')}</button><button class="del" data-id="${r.id}" title="${t('deleteHoldHint')}"><span>${t('delete')}</span></button></td>`:''}
+      ${editable ? `<td class="actions"><button class="edit" data-id="${r.id}">${t("edit")}</button><button class="del" data-id="${r.id}" title="${t("deleteHoldHint")}"><span>${t("delete")}</span></button></td>` : ""}
     </tr>
-  `).join('');
-  return `
+  `,
+          )
+          .join("");
+        return `
     <table>
       <thead><tr>
-        <th>${t('thNumber')}</th><th>${t('thDate')}</th><th>${t('thTime')}</th><th>${t('thMap')}</th><th>${t('thCondition')}</th>${sortable ? sortTh('money', t('thMoney')) : `<th class="center">${t('thMoney')}</th>`}${sortable ? sortTh('xp', t('thXP')) : `<th class="center">${t('thXP')}</th>`}${editable?'<th></th>':''}
+        <th>${t("thNumber")}</th><th>${t("thDate")}</th><th>${t("thTime")}</th><th>${t("thMap")}</th><th>${t("thCondition")}</th>${sortable ? sortTh("money", t("thMoney")) : `<th class="center">${t("thMoney")}</th>`}${sortable ? sortTh("xp", t("thXP")) : `<th class="center">${t("thXP")}</th>`}${editable ? "<th></th>" : ""}
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
   `;
-}
-function escapeHTML(s){
-  return String(s==null?'':s).replace(/[&<>"']/g, function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-  });
-}
+      }
+      function escapeHTML(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          }[c];
+        });
+      }
 
-function renderRecentTable(){
-  const recent = sortedRounds(rounds).slice(0, CONFIG.ui.recentRows);
-  $('#recentTableWrap').innerHTML = tableHTML(recent);
-  bindEditButtons('#recentTableWrap');
-  bindDeleteButtons('#recentTableWrap');
-}
+      function renderRecentTable() {
+        const recent = sortedRounds(rounds).slice(0, CONFIG.ui.recentRows);
+        $("#recentTableWrap").innerHTML = tableHTML(recent);
+        bindEditButtons("#recentTableWrap");
+        bindDeleteButtons("#recentTableWrap");
+      }
 
-function slugify(s){
-  return String(s||'')
-    .toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .replace(/[^a-z0-9]/g, '');
-}
-function mapImgSrc(map){ return '/images/maps/' + slugify(map) + '.webp'; }
-function conditionImgSrc(cond){ return '/images/conditions/' + slugify(cond) + '.webp'; }
-function lootImgSrc(key){ return '/images/loot/' + key + '.webp'; }
+      function slugify(s) {
+        return String(s || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]/g, "");
+      }
+      function mapImgSrc(map) {
+        return "/images/maps/" + slugify(map) + ".webp";
+      }
+      function conditionImgSrc(cond) {
+        return "/images/conditions/" + slugify(cond) + ".webp";
+      }
+      function lootImgSrc(key) {
+        return "/images/loot/" + key + ".webp";
+      }
 
-function renderFullTable(){
-  populateFilterOptions();
-  const mapF = $('#filterMap').value;
-  const condF = $('#filterCondition').value;
-  const monthF = $('#filterMonth').value;
-  let list = rounds.filter(r=>{
-    if(mapF && r.map!==mapF) return false;
-    if(condF && r.condition!==condF) return false;
-    if(monthF && r.date && r.date.slice(0,7)!==monthF) return false;
-    return true;
-  });
-  list = sortedRounds(list);
-  if(listSort.metric){
-    list.sort((a, b) => listSort.dir * ((Number(a[listSort.metric]) || 0) - (Number(b[listSort.metric]) || 0)));
-  }
-
-  const pageSize = CONFIG.ui.listPageSize;
-  const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
-  if(listPage > totalPages) listPage = totalPages;
-  if(listPage < 1) listPage = 1;
-  const start = (listPage - 1) * pageSize;
-  const pageItems = list.slice(start, start + pageSize);
-
-  $('#fullTableWrap').innerHTML = tableHTML(pageItems, { sortable: true });
-  bindEditButtons('#fullTableWrap');
-  bindDeleteButtons('#fullTableWrap');
-  renderListPagination(totalPages, list.length);
-}
-
-function renderListPagination(totalPages, totalItems){
-  const wrap = $('#listPagination');
-  if(!wrap) return;
-  if(totalItems === 0){ wrap.innerHTML = ''; return; }
-  wrap.innerHTML = `
-    <button class="btn ghost" id="pagePrev" ${listPage<=1?'disabled':''}>${t('pagePrev')}</button>
-    <span class="pagination-info">${t('pageInfo').replace('{page}', listPage).replace('{total}', totalPages)}</span>
-    <button class="btn ghost" id="pageNext" ${listPage>=totalPages?'disabled':''}>${t('pageNext')}</button>
-  `;
-  $('#pagePrev').addEventListener('click', ()=>{ if(listPage>1){ listPage--; renderFullTable(); } });
-  $('#pageNext').addEventListener('click', ()=>{ if(listPage<totalPages){ listPage++; renderFullTable(); } });
-}
-
-function populateFilterOptions(){
-  const maps = [...new Set(rounds.map(r=>r.map).filter(Boolean))].sort();
-  const conds = [...new Set(rounds.map(r=>r.condition).filter(Boolean))].sort();
-  const fm = $('#filterMap'), fc = $('#filterCondition');
-  const curM = fm.value, curC = fc.value;
-  fm.innerHTML = `<option value="">${t('filterAllMaps')}</option>` + maps.map(m=>`<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
-  fc.innerHTML = `<option value="">${t('filterAllConditions')}</option>` + conds.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-  fm.value = curM; fc.value = curC;
-}
-
-function bindEditButtons(scopeSel){
-  document.querySelectorAll(scopeSel+' .edit').forEach(btn=>{
-    btn.addEventListener('click', (e)=>{
-      e.stopPropagation();
-      const round = rounds.find(r=>String(r.id)===String(btn.dataset.id));
-      if(round) enterEditMode(round);
-    });
-  });
-}
-
-const HOLD_MS = 1000;
-
-function bindDeleteButtons(scopeSel){
-  document.querySelectorAll(scopeSel+' .del').forEach(btn=>{
-    let timer = null;
-
-    const cancel = ()=>{
-      clearTimeout(timer);
-      timer = null;
-      btn.classList.remove('holding');
-    };
-
-    const start = (e)=>{
-      if(e.button !== undefined && e.button !== 0) return;
-      e.stopPropagation();
-      btn.classList.add('holding');
-      timer = setTimeout(async ()=>{
-        timer = null;
-        try{
-          await deleteRound(btn.dataset.id);
-          if(editingId && String(editingId)===String(btn.dataset.id)) exitEditMode();
-          await loadRounds();
-          setStatus('ok');
-          refreshAll();
-        }catch(err){
-          btn.classList.remove('holding');
-          setStatus('err');
+      function renderFullTable() {
+        populateFilterOptions();
+        const mapF = $("#filterMap").value;
+        const condF = $("#filterCondition").value;
+        const monthF = $("#filterMonth").value;
+        let list = rounds.filter((r) => {
+          if (mapF && r.map !== mapF) return false;
+          if (condF && r.condition !== condF) return false;
+          if (monthF && r.date && r.date.slice(0, 7) !== monthF) return false;
+          return true;
+        });
+        list = sortedRounds(list);
+        if (listSort.metric) {
+          list.sort(
+            (a, b) =>
+              listSort.dir *
+              ((Number(a[listSort.metric]) || 0) -
+                (Number(b[listSort.metric]) || 0)),
+          );
         }
-      }, HOLD_MS);
-    };
 
-    btn.style.setProperty('--hold-ms', HOLD_MS + 'ms');
-    btn.addEventListener('pointerdown', start);
-    ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, cancel));
-    btn.addEventListener('click', e => e.stopPropagation());
-    btn.addEventListener('contextmenu', e => e.preventDefault());
-    btn.addEventListener('keydown', e => { if((e.key===' '||e.key==='Enter') && !e.repeat) start(e); });
-    btn.addEventListener('keyup', e => { if(e.key===' '||e.key==='Enter') cancel(); });
-  });
-}
+        const pageSize = CONFIG.ui.listPageSize;
+        const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+        if (listPage > totalPages) listPage = totalPages;
+        if (listPage < 1) listPage = 1;
+        const start = (listPage - 1) * pageSize;
+        const pageItems = list.slice(start, start + pageSize);
 
-$('#filterMap').addEventListener('change', ()=>{ listPage = 1; renderFullTable(); });
-$('#filterCondition').addEventListener('change', ()=>{ listPage = 1; renderFullTable(); });
-$('#filterMonth').addEventListener('change', ()=>{ listPage = 1; renderFullTable(); });
-$('#fullTableWrap').addEventListener('click', e=>{
-  const btn = e.target.closest('.th-sort');
-  if(!btn) return;
-  const m = btn.dataset.sort;
-  if(listSort.metric !== m)      listSort = { metric: m, dir: -1 };     // 1. Klick: absteigend
-  else if(listSort.dir === -1)   listSort = { metric: m, dir: 1 };      // 2. Klick: aufsteigend
-  else                           listSort = { metric: null, dir: -1 }; // 3. Klick: zurück
-  listPage = 1;
-  renderFullTable();
-});
-$('#clearFilters').addEventListener('click', ()=>{
-  $('#filterMap').value=''; $('#filterCondition').value=''; $('#filterMonth').value='';
-  listSort = { metric: null, dir: -1 };
-  listPage = 1;
-  renderFullTable();
-});
+        $("#fullTableWrap").innerHTML = tableHTML(pageItems, {
+          sortable: true,
+        });
+        bindEditButtons("#fullTableWrap");
+        bindDeleteButtons("#fullTableWrap");
+        renderListPagination(totalPages, list.length);
+      }
 
-function avgStats(){
-  const s = statsFor(rounds);
-  return { avgMoney: s.avgMoney, avgXP: s.avgXP };
-}
+      function renderListPagination(totalPages, totalItems) {
+        const wrap = $("#listPagination");
+        if (!wrap) return;
+        if (totalItems === 0) {
+          wrap.innerHTML = "";
+          return;
+        }
+        wrap.innerHTML = `
+    <button class="btn ghost" id="pagePrev" ${listPage <= 1 ? "disabled" : ""}>${t("pagePrev")}</button>
+    <span class="pagination-info">${t("pageInfo").replace("{page}", listPage).replace("{total}", totalPages)}</span>
+    <button class="btn ghost" id="pageNext" ${listPage >= totalPages ? "disabled" : ""}>${t("pageNext")}</button>
+  `;
+        $("#pagePrev").addEventListener("click", () => {
+          if (listPage > 1) {
+            listPage--;
+            renderFullTable();
+          }
+        });
+        $("#pageNext").addEventListener("click", () => {
+          if (listPage < totalPages) {
+            listPage++;
+            renderFullTable();
+          }
+        });
+      }
 
-function rcDeltaLine(el, value, avg, overKey, underKey){
-  if(!avg){
-    el.textContent = '';
-    return 0;
-  }
-  const delta = Math.round(((value - avg) / avg) * 100);
-  el.classList.toggle('neg', delta < 0);
-  const label = delta >= 0 ? t(overKey) : t(underKey);
-  el.innerHTML = `<b>${delta >= 0 ? '+' : ''}${delta}%</b> ${label}`;
-  return delta;
-}
+      function populateFilterOptions() {
+        const maps = [
+          ...new Set(rounds.map((r) => r.map).filter(Boolean)),
+        ].sort();
+        const conds = [
+          ...new Set(rounds.map((r) => r.condition).filter(Boolean)),
+        ].sort();
+        const fm = $("#filterMap"),
+          fc = $("#filterCondition");
+        const curM = fm.value,
+          curC = fc.value;
+        fm.innerHTML =
+          `<option value="">${t("filterAllMaps")}</option>` +
+          maps
+            .map(
+              (m) =>
+                `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`,
+            )
+            .join("");
+        fc.innerHTML =
+          `<option value="">${t("filterAllConditions")}</option>` +
+          conds
+            .map(
+              (c) =>
+                `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`,
+            )
+            .join("");
+        fm.value = curM;
+        fc.value = curC;
+      }
 
-function rcCountUp(el, target, duration){
-  const start = performance.now();
-  function tick(now){
-    const p = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(target * eased).toLocaleString(t('numberLocale'));
-    if(p < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-}
+      function bindEditButtons(scopeSel) {
+        document.querySelectorAll(scopeSel + " .edit").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const round = rounds.find(
+              (r) => String(r.id) === String(btn.dataset.id),
+            );
+            if (round) enterEditMode(round);
+          });
+        });
+      }
 
-function openRoundCard(round, opts){
-  opts = opts || {};
-  rcCurrentRound = round;
+      const HOLD_MS = 1000;
 
-  const overlay = $('#rcOverlay');
-  const card = $('#rcCard');
+      function bindDeleteButtons(scopeSel) {
+        document.querySelectorAll(scopeSel + " .del").forEach((btn) => {
+          let timer = null;
 
-  $('#rcReportId').textContent = 'RUN-' + String(round.number).padStart(3, '0');
-  $('#rcTimestamp').textContent = formatDate(round.date) + (round.time ? ' · ' + round.time : '');
-  $('#rcMapName').textContent = round.map;
-  $('#rcConditionValue').textContent = round.condition;
+          const cancel = () => {
+            clearTimeout(timer);
+            timer = null;
+            btn.classList.remove("holding");
+          };
 
-  const bannerImg = $('#rcBannerImg');
-  bannerImg.style.display = '';
-  bannerImg.src = mapImgSrc(round.map);
+          const start = (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            e.stopPropagation();
+            btn.classList.add("holding");
+            timer = setTimeout(async () => {
+              timer = null;
+              try {
+                await deleteRound(btn.dataset.id);
+                if (editingId && String(editingId) === String(btn.dataset.id))
+                  exitEditMode();
+                await loadRounds();
+                setStatus("ok");
+                refreshAll();
+              } catch (err) {
+                btn.classList.remove("holding");
+                setStatus("err");
+              }
+            }, HOLD_MS);
+          };
 
-  const bannerSkull = $('#rcBannerSkull');
-  if(bannerSkull){
-    bannerSkull.classList.toggle('hidden', !isDeath(round));
-  }
+          btn.style.setProperty("--hold-ms", HOLD_MS + "ms");
+          btn.addEventListener("pointerdown", start);
+          ["pointerup", "pointerleave", "pointercancel"].forEach((ev) =>
+            btn.addEventListener(ev, cancel),
+          );
+          btn.addEventListener("click", (e) => e.stopPropagation());
+          btn.addEventListener("contextmenu", (e) => e.preventDefault());
+          btn.addEventListener("keydown", (e) => {
+            if ((e.key === " " || e.key === "Enter") && !e.repeat) start(e);
+          });
+          btn.addEventListener("keyup", (e) => {
+            if (e.key === " " || e.key === "Enter") cancel();
+          });
+        });
+      }
 
-  const badge = $('#rcConditionBadge');
-  badge.style.display = '';
-  $('#rcConditionBadgeImg').src = conditionImgSrc(round.condition);
+      $("#filterMap").addEventListener("change", () => {
+        listPage = 1;
+        renderFullTable();
+      });
+      $("#filterCondition").addEventListener("change", () => {
+        listPage = 1;
+        renderFullTable();
+      });
+      $("#filterMonth").addEventListener("change", () => {
+        listPage = 1;
+        renderFullTable();
+      });
+      $("#fullTableWrap").addEventListener("click", (e) => {
+        const btn = e.target.closest(".th-sort");
+        if (!btn) return;
+        const m = btn.dataset.sort;
+        if (listSort.metric !== m)
+          listSort = { metric: m, dir: -1 }; // 1. Klick: absteigend
+        else if (listSort.dir === -1)
+          listSort = { metric: m, dir: 1 }; // 2. Klick: aufsteigend
+        else listSort = { metric: null, dir: -1 }; // 3. Klick: zurück
+        listPage = 1;
+        renderFullTable();
+      });
+      $("#clearFilters").addEventListener("click", () => {
+        $("#filterMap").value = "";
+        $("#filterCondition").value = "";
+        $("#filterMonth").value = "";
+        listSort = { metric: null, dir: -1 };
+        listPage = 1;
+        renderFullTable();
+      });
 
-  const { avgMoney, avgXP } = avgStats();
-  rcDeltaLine($('#rcDeltaMoney'), Number(round.money) || 0, avgMoney, 'rcDeltaMoneyOver', 'rcDeltaMoneyUnder');
-  rcDeltaLine($('#rcDeltaXP'), Number(round.xp) || 0, avgXP, 'rcDeltaXPOver', 'rcDeltaXPUnder');
+      function avgStats() {
+        const s = statsFor(rounds);
+        return { avgMoney: s.avgMoney, avgXP: s.avgXP };
+      }
 
-  const isTop = avgMoney > 0 && (Number(round.money) || 0) >= avgMoney * CONFIG.ui.topRunFactor;
-  card.classList.toggle('rc-top-run', isTop);
+      function rcDeltaLine(el, value, avg, overKey, underKey) {
+        if (!avg) {
+          el.textContent = "";
+          return 0;
+        }
+        const delta = Math.round(((value - avg) / avg) * 100);
+        el.classList.toggle("neg", delta < 0);
+        const label = delta >= 0 ? t(overKey) : t(underKey);
+        el.innerHTML = `<b>${delta >= 0 ? "+" : ""}${delta}%</b> ${label}`;
+        return delta;
+      }
 
-  if(opts.skipAnimation){
-    $('#rcMoney').textContent = fmtXP(round.money);
-    $('#rcXP').textContent = fmtXP(round.xp);
-    overlay.classList.add('open');
-    return;
-  }
+      function rcCountUp(el, target, duration) {
+        const start = performance.now();
+        function tick(now) {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString(
+            t("numberLocale"),
+          );
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
 
-  $('#rcMoney').textContent = '0';
-  $('#rcXP').textContent = '0';
+      function openRoundCard(round, opts) {
+        opts = opts || {};
+        rcCurrentRound = round;
 
-  overlay.classList.remove('open');
-  void card.offsetWidth;
-  overlay.classList.add('open');
-  playSwoosh();
+        const overlay = $("#rcOverlay");
+        const card = $("#rcCard");
 
-  setTimeout(() => {
-    playCountUp(700);
-    rcCountUp($('#rcMoney'), Number(round.money) || 0, 700);
-    rcCountUp($('#rcXP'), Number(round.xp) || 0, 700);
-  }, 550);
-}
+        $("#rcReportId").textContent =
+          "RUN-" + String(round.number).padStart(3, "0");
+        $("#rcTimestamp").textContent =
+          formatDate(round.date) + (round.time ? " · " + round.time : "");
+        $("#rcMapName").textContent = round.map;
+        $("#rcConditionValue").textContent = round.condition;
 
-function closeRoundCard(){
-  $('#rcOverlay').classList.remove('open');
-  rcCurrentRound = null;
-}
+        const bannerImg = $("#rcBannerImg");
+        bannerImg.style.display = "";
+        bannerImg.src = mapImgSrc(round.map);
 
-document.addEventListener('click', e=>{
-  const row = e.target.closest('tbody tr[data-id]');
-  if(row && !e.target.closest('td.actions')){
-    const round = rounds.find(r => String(r.id) === String(row.dataset.id));
-    if(round) openRoundCard(round);
-    return;
-  }
-  if(e.target.closest('#rcCloseBtn') || e.target.closest('#rcOkBtn')){
-    closeRoundCard();
-    return;
-  }
-  if(e.target.closest('#rcEditBtn')){
-    const round = rcCurrentRound;
-    closeRoundCard();
-    if(round) enterEditMode(round);
-    return;
-  }
-  if(e.target.id === 'rcOverlay'){
-    closeRoundCard();
-  }
-});
-document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape') closeRoundCard();
-});
+        const bannerSkull = $("#rcBannerSkull");
+        if (bannerSkull) {
+          bannerSkull.classList.toggle("hidden", !isDeath(round));
+        }
 
-function lootTableHTML(list){
-  if(list.length===0){
-    return '<div class="empty-state">' + t('emptyState') + '</div>';
-  }
-  const rows = list.map(item=>{
-    const sum = (Number(item.price)||0) * (Number(item.amount)||0);
-    return `
+        const badge = $("#rcConditionBadge");
+        badge.style.display = "";
+        $("#rcConditionBadgeImg").src = conditionImgSrc(round.condition);
+
+        const { avgMoney, avgXP } = avgStats();
+        rcDeltaLine(
+          $("#rcDeltaMoney"),
+          Number(round.money) || 0,
+          avgMoney,
+          "rcDeltaMoneyOver",
+          "rcDeltaMoneyUnder",
+        );
+        rcDeltaLine(
+          $("#rcDeltaXP"),
+          Number(round.xp) || 0,
+          avgXP,
+          "rcDeltaXPOver",
+          "rcDeltaXPUnder",
+        );
+
+        const isTop =
+          avgMoney > 0 &&
+          (Number(round.money) || 0) >= avgMoney * CONFIG.ui.topRunFactor;
+        card.classList.toggle("rc-top-run", isTop);
+
+        if (opts.skipAnimation) {
+          $("#rcMoney").textContent = fmtXP(round.money);
+          $("#rcXP").textContent = fmtXP(round.xp);
+          overlay.classList.add("open");
+          return;
+        }
+
+        $("#rcMoney").textContent = "0";
+        $("#rcXP").textContent = "0";
+
+        overlay.classList.remove("open");
+        void card.offsetWidth;
+        overlay.classList.add("open");
+        playSwoosh();
+
+        setTimeout(() => {
+          playCountUp(700);
+          rcCountUp($("#rcMoney"), Number(round.money) || 0, 700);
+          rcCountUp($("#rcXP"), Number(round.xp) || 0, 700);
+        }, 550);
+      }
+
+      function closeRoundCard() {
+        $("#rcOverlay").classList.remove("open");
+        rcCurrentRound = null;
+      }
+
+      document.addEventListener("click", (e) => {
+        const row = e.target.closest("tbody tr[data-id]");
+        if (row && !e.target.closest("td.actions")) {
+          const round = rounds.find(
+            (r) => String(r.id) === String(row.dataset.id),
+          );
+          if (round) openRoundCard(round);
+          return;
+        }
+        if (e.target.closest("#rcCloseBtn") || e.target.closest("#rcOkBtn")) {
+          closeRoundCard();
+          return;
+        }
+        if (e.target.closest("#rcEditBtn")) {
+          const round = rcCurrentRound;
+          closeRoundCard();
+          if (round) enterEditMode(round);
+          return;
+        }
+        if (e.target.id === "rcOverlay") {
+          closeRoundCard();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeRoundCard();
+      });
+
+      function lootTableHTML(list) {
+        if (list.length === 0) {
+          return '<div class="empty-state">' + t("emptyState") + "</div>";
+        }
+        const rows = list
+          .map((item) => {
+            const sum = (Number(item.price) || 0) * (Number(item.amount) || 0);
+            return `
     <tr>
       <td><div class="cell-with-icon"><img class="map-thumb" src="${lootImgSrc(item.key)}" alt="" loading="lazy" onerror="this.remove()">${escapeHTML(item.name)}</div></td>
       <td class="money">${fmtMoney(item.price)}</td>
@@ -1283,195 +1661,239 @@ function lootTableHTML(list){
       <td class="money" id="lootSum-${item.key}">${fmtMoney(sum)}</td>
     </tr>
   `;
-  }).join('');
-  return `
+          })
+          .join("");
+        return `
     <table>
       <thead><tr>
-        <th>${t('thItem')}</th><th class="center">${t('thPrice')}</th><th class="center">${t('thAmount')}</th><th class="center">${t('thSum')}</th>
+        <th>${t("thItem")}</th><th class="center">${t("thPrice")}</th><th class="center">${t("thAmount")}</th><th class="center">${t("thSum")}</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
   `;
-}
+      }
 
-function lootTotal(){
-  return loot.reduce((s,item)=> s + (Number(item.price)||0) * (Number(item.amount)||0), 0);
-}
+      function lootTotal() {
+        return loot.reduce(
+          (s, item) =>
+            s + (Number(item.price) || 0) * (Number(item.amount) || 0),
+          0,
+        );
+      }
 
-function renderLootTotal(){
-  $('#lootTotalValue').textContent = fmtMoney(lootTotal());
-}
+      function renderLootTotal() {
+        $("#lootTotalValue").textContent = fmtMoney(lootTotal());
+      }
 
-function renderLoot(){
-  $('#lootTableWrap').innerHTML = lootTableHTML(loot);
-  renderLootTotal();
-  bindLootAmountInputs();
-}
+      function renderLoot() {
+        $("#lootTableWrap").innerHTML = lootTableHTML(loot);
+        renderLootTotal();
+        bindLootAmountInputs();
+      }
 
-function bindLootAmountInputs(){
-  document.querySelectorAll('.loot-amount-input').forEach(input=>{
-    input.addEventListener('input', ()=>{
-      const key = input.dataset.key;
-      const item = loot.find(i=>i.key===key);
-      if(!item) return;
-      const amount = Math.max(0, Number(input.value) || 0);
-      item.amount = amount;
-      const sumCell = document.getElementById('lootSum-'+key);
-      if(sumCell) sumCell.textContent = fmtMoney((Number(item.price)||0) * amount);
-      renderLootTotal();
+      function bindLootAmountInputs() {
+        document.querySelectorAll(".loot-amount-input").forEach((input) => {
+          input.addEventListener("input", () => {
+            const key = input.dataset.key;
+            const item = loot.find((i) => i.key === key);
+            if (!item) return;
+            const amount = Math.max(0, Number(input.value) || 0);
+            item.amount = amount;
+            const sumCell = document.getElementById("lootSum-" + key);
+            if (sumCell)
+              sumCell.textContent = fmtMoney(
+                (Number(item.price) || 0) * amount,
+              );
+            renderLootTotal();
 
-      clearTimeout(lootSaveTimers[key]);
-      lootSaveTimers[key] = setTimeout(async ()=>{
-        try{
-          await saveLootAmount(key, amount);
-          setStatus('ok');
-        }catch(err){
-          const msg = $('#lootMsg');
-          msg.textContent = t('lootSaveError');
-          msg.classList.remove('ok');
-          msg.classList.add('err','show');
-          setTimeout(()=>msg.classList.remove('show'), 2200);
-          setStatus('err');
-        }
-      }, 400);
-    });
-  });
-}
+            clearTimeout(lootSaveTimers[key]);
+            lootSaveTimers[key] = setTimeout(async () => {
+              try {
+                await saveLootAmount(key, amount);
+                setStatus("ok");
+              } catch (err) {
+                const msg = $("#lootMsg");
+                msg.textContent = t("lootSaveError");
+                msg.classList.remove("ok");
+                msg.classList.add("err", "show");
+                setTimeout(() => msg.classList.remove("show"), 2200);
+                setStatus("err");
+              }
+            }, 400);
+          });
+        });
+      }
 
-function groupBy(list, keyFn){
-  const map = new Map();
-  list.forEach(r=>{
-    const k = keyFn(r);
-    if(!map.has(k)) map.set(k, []);
-    map.get(k).push(r);
-  });
-  return map;
-}
-function statsFor(list){
-  const count = list.length;
-  const totalMoney = list.reduce((s,r)=>s+(Number(r.money)||0),0);
-  const totalXP = list.reduce((s,r)=>s+(Number(r.xp)||0),0);
-  const deaths = list.filter(isDeath).length;
-  return {
-    count, totalMoney, totalXP, deaths,
-    avgMoney: count? totalMoney/count : 0,
-    avgXP: count? totalXP/count : 0
-  };
-}
+      function groupBy(list, keyFn) {
+        const map = new Map();
+        list.forEach((r) => {
+          const k = keyFn(r);
+          if (!map.has(k)) map.set(k, []);
+          map.get(k).push(r);
+        });
+        return map;
+      }
+      function statsFor(list) {
+        const count = list.length;
+        const totalMoney = list.reduce((s, r) => s + (Number(r.money) || 0), 0);
+        const totalXP = list.reduce((s, r) => s + (Number(r.xp) || 0), 0);
+        const deaths = list.filter(isDeath).length;
+        return {
+          count,
+          totalMoney,
+          totalXP,
+          deaths,
+          avgMoney: count ? totalMoney / count : 0,
+          avgXP: count ? totalXP / count : 0,
+        };
+      }
 
-function renderAnalysis(){
-  renderGlobalStats();
-  renderHighscores();
-  renderBreakdown('map', 'tableMap', 'chartMap');
-  renderBreakdown('condition', 'tableCondition', 'chartCondition');
-  renderMonthlyBreakdown();
-}
+      function renderAnalysis() {
+        renderGlobalStats();
+        renderHighscores();
+        renderBreakdown("map", "tableMap", "chartMap");
+        renderBreakdown("condition", "tableCondition", "chartCondition");
+        renderMonthlyBreakdown();
+      }
 
-function renderGlobalStats(){
-  const s = statsFor(rounds);
-  $('#globalStats').innerHTML = `
-    <div class="stat-card"><div class="value">${s.count}</div><div class="label">${t('statRounds')}</div></div>
-    <div class="stat-card"><div class="value negative">${s.deaths}</div><div class="label">${t('statDeaths')}</div></div>
-    <div class="stat-card"><div class="value accent">${fmtMoney(s.totalMoney)}</div><div class="label">${t('statTotalMoney')}</div></div>
-    <div class="stat-card"><div class="value accent">${fmtMoney(Math.round(s.avgMoney))}</div><div class="label">${t('statAvgMoney')}</div></div>
-    <div class="stat-card"><div class="value teal">${fmtXP(s.totalXP)}</div><div class="label">${t('statTotalXP')}</div></div>
-    <div class="stat-card"><div class="value teal">${fmtXP(Math.round(s.avgXP))}</div><div class="label">${t('statAvgXP')}</div></div>
+      function renderGlobalStats() {
+        const s = statsFor(rounds);
+        $("#globalStats").innerHTML = `
+    <div class="stat-card"><div class="value">${s.count}</div><div class="label">${t("statRounds")}</div></div>
+    <div class="stat-card"><div class="value negative">${s.deaths}</div><div class="label">${t("statDeaths")}</div></div>
+    <div class="stat-card"><div class="value accent">${fmtMoney(s.totalMoney)}</div><div class="label">${t("statTotalMoney")}</div></div>
+    <div class="stat-card"><div class="value accent">${fmtMoney(Math.round(s.avgMoney))}</div><div class="label">${t("statAvgMoney")}</div></div>
+    <div class="stat-card"><div class="value teal">${fmtXP(s.totalXP)}</div><div class="label">${t("statTotalXP")}</div></div>
+    <div class="stat-card"><div class="value teal">${fmtXP(Math.round(s.avgXP))}</div><div class="label">${t("statAvgXP")}</div></div>
   `;
-}
+      }
 
-function topRounds(metric, n){
-  return [...rounds]
-    .sort((a,b)=> (Number(b[metric])||0) - (Number(a[metric])||0))
-    .slice(0, n);
-}
+      function topRounds(metric, n) {
+        return [...rounds]
+          .sort((a, b) => (Number(b[metric]) || 0) - (Number(a[metric]) || 0))
+          .slice(0, n);
+      }
 
-function renderHighscoreCard(metric, valueId, detailsId, listId, fmt, bgId){
-  const top = topRounds(metric, CONFIG.ui.highscoreTopN);
-  const valueEl = document.getElementById(valueId);
-  const detailsEl = document.getElementById(detailsId);
-  const listEl = document.getElementById(listId);
-  const bgEl = bgId ? document.getElementById(bgId) : null;
+      function renderHighscoreCard(
+        metric,
+        valueId,
+        detailsId,
+        listId,
+        fmt,
+        bgId,
+      ) {
+        const top = topRounds(metric, CONFIG.ui.highscoreTopN);
+        const valueEl = document.getElementById(valueId);
+        const detailsEl = document.getElementById(detailsId);
+        const listEl = document.getElementById(listId);
+        const bgEl = bgId ? document.getElementById(bgId) : null;
 
-  if(top.length===0){
-    valueEl.textContent = '—';
-    detailsEl.textContent = t('hsNoData');
-    listEl.innerHTML = '';
-    setHsBg(bgEl, null);
-    return;
-  }
+        if (top.length === 0) {
+          valueEl.textContent = "—";
+          detailsEl.textContent = t("hsNoData");
+          listEl.innerHTML = "";
+          setHsBg(bgEl, null);
+          return;
+        }
 
-  const best = top[0];
-  valueEl.textContent = fmt(best[metric]);
-  detailsEl.textContent = `#${best.number} · ${best.map} · ${best.condition} · ${formatDate(best.date)}`;
-  setHsBg(bgEl, best.map);
+        const best = top[0];
+        valueEl.textContent = fmt(best[metric]);
+        detailsEl.textContent = `#${best.number} · ${best.map} · ${best.condition} · ${formatDate(best.date)}`;
+        setHsBg(bgEl, best.map);
 
-  listEl.innerHTML = `
+        listEl.innerHTML = `
     <table>
       <tbody>
-        ${top.map((r,i)=>`
+        ${top
+          .map(
+            (r, i) => `
           <tr>
-            <td class="rank">${i+1}</td>
+            <td class="rank">${i + 1}</td>
             <td>${fmt(r[metric])}</td>
             <td>${escapeHTML(r.map)}</td>
             <td>${formatDate(r.date)}</td>
           </tr>
-        `).join('')}
+        `,
+          )
+          .join("")}
       </tbody>
     </table>
   `;
-}
+      }
 
-function setHsBg(imgEl, map){
-  if(!imgEl) return;
-  if(map){
-    imgEl.classList.remove('is-empty');
-    imgEl.src = mapImgSrc(map);
-  } else {
-    imgEl.classList.add('is-empty');
-    imgEl.removeAttribute('src');
-  }
-}
+      function setHsBg(imgEl, map) {
+        if (!imgEl) return;
+        if (map) {
+          imgEl.classList.remove("is-empty");
+          imgEl.src = mapImgSrc(map);
+        } else {
+          imgEl.classList.add("is-empty");
+          imgEl.removeAttribute("src");
+        }
+      }
 
-function renderHighscores(){
-  renderHighscoreCard('money', 'hsMoneyValue', 'hsMoneyDetails', 'hsMoneyList', fmtMoney, 'hsMoneyBg');
-  renderHighscoreCard('xp', 'hsXPValue', 'hsXPDetails', 'hsXPList', fmtXP, 'hsXPBg');
-}
+      function renderHighscores() {
+        renderHighscoreCard(
+          "money",
+          "hsMoneyValue",
+          "hsMoneyDetails",
+          "hsMoneyList",
+          fmtMoney,
+          "hsMoneyBg",
+        );
+        renderHighscoreCard(
+          "xp",
+          "hsXPValue",
+          "hsXPDetails",
+          "hsXPList",
+          fmtXP,
+          "hsXPBg",
+        );
+      }
 
-function updateHsToggleLabels(){
-  document.querySelectorAll('.hs-toggle').forEach(btn=>{
-    const metric = btn.dataset.metric;
-    const listId = metric === 'money' ? 'hsMoneyList' : 'hsXPList';
-    const isOpen = document.getElementById(listId).classList.contains('open');
-    const key = isOpen ? 'hsHideTopN' : 'hsShowTopN';
-    btn.textContent = t(key).replace('{n}', CONFIG.ui.highscoreTopN);
-  });
-}
+      function updateHsToggleLabels() {
+        document.querySelectorAll(".hs-toggle").forEach((btn) => {
+          const metric = btn.dataset.metric;
+          const listId = metric === "money" ? "hsMoneyList" : "hsXPList";
+          const isOpen = document
+            .getElementById(listId)
+            .classList.contains("open");
+          const key = isOpen ? "hsHideTopN" : "hsShowTopN";
+          btn.textContent = t(key).replace("{n}", CONFIG.ui.highscoreTopN);
+        });
+      }
 
-document.querySelectorAll('.hs-toggle').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    const metric = btn.dataset.metric;
-    const listId = metric === 'money' ? 'hsMoneyList' : 'hsXPList';
-    document.getElementById(listId).classList.toggle('open');
-    updateHsToggleLabels();
-  });
-});
+      document.querySelectorAll(".hs-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const metric = btn.dataset.metric;
+          const listId = metric === "money" ? "hsMoneyList" : "hsXPList";
+          document.getElementById(listId).classList.toggle("open");
+          updateHsToggleLabels();
+        });
+      });
 
-function renderBreakdown(field, tableId, chartId){
-  const groups = groupBy(rounds, r=>r[field]||'—');
-  const entries = [...groups.entries()].map(([key, list])=>({key, ...statsFor(list)}));
-  entries.sort((a,b)=>b.totalMoney-a.totalMoney);
+      function renderBreakdown(field, tableId, chartId) {
+        const groups = groupBy(rounds, (r) => r[field] || "—");
+        const entries = [...groups.entries()].map(([key, list]) => ({
+          key,
+          ...statsFor(list),
+        }));
+        entries.sort((a, b) => b.totalMoney - a.totalMoney);
 
-  const wrap = document.getElementById(tableId);
-  if(entries.length===0){
-    wrap.innerHTML = '<div class="empty-state">' + t('emptyAnalysis') + '</div>';
-  } else {
-    wrap.innerHTML = `
+        const wrap = document.getElementById(tableId);
+        if (entries.length === 0) {
+          wrap.innerHTML =
+            '<div class="empty-state">' + t("emptyAnalysis") + "</div>";
+        } else {
+          wrap.innerHTML = `
       <table class="breakdown-table">
         <thead><tr>
-          <th>${field==='map'?t('thMap'):t('thCondition')}</th><th>${t('thRounds')}</th><th>${t('thTotalMoney')}</th><th>${t('thAvgMoney')}</th><th>${t('thTotalXP')}</th><th>${t('thAvgXP')}</th>
+          <th>${field === "map" ? t("thMap") : t("thCondition")}</th><th>${t("thRounds")}</th><th>${t("thTotalMoney")}</th><th>${t("thAvgMoney")}</th><th>${t("thTotalXP")}</th><th>${t("thAvgXP")}</th>
         </tr></thead>
         <tbody>
-          ${entries.map(e=>`
+          ${entries
+            .map(
+              (e) => `
             <tr>
               <td>${escapeHTML(e.key)}</td>
               <td>${e.count}</td>
@@ -1480,45 +1902,62 @@ function renderBreakdown(field, tableId, chartId){
               <td class="xp" style="text-align:left">${fmtXP(e.totalXP)}</td>
               <td class="xp" style="text-align:left">${fmtXP(Math.round(e.avgXP))}</td>
             </tr>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </tbody>
       </table>
     `;
-  }
-  drawBarChart(chartId, entries.map(e=>e.key), [
-  {
-    data: entries.map(e=>Math.round(e.avgMoney)),
-    label: t('chartAvgMoney'),
-    bg: 'rgba(232,163,61,0.55)',
-    border: 'rgba(232,163,61,0.9)',
-    axis: 'y'
-  },
-  {
-    data: entries.map(e=>Math.round(e.avgXP)),
-    label: t('chartAvgXP'),
-    bg: 'rgba(92,139,143,0.55)',
-    border: 'rgba(92,139,143,0.9)',
-    axis: 'y1'
-  }
-]);
-}
+        }
+        drawBarChart(
+          chartId,
+          entries.map((e) => e.key),
+          [
+            {
+              data: entries.map((e) => Math.round(e.avgMoney)),
+              label: t("chartAvgMoney"),
+              bg: "rgba(232,163,61,0.55)",
+              border: "rgba(232,163,61,0.9)",
+              axis: "y",
+            },
+            {
+              data: entries.map((e) => Math.round(e.avgXP)),
+              label: t("chartAvgXP"),
+              bg: "rgba(92,139,143,0.55)",
+              border: "rgba(92,139,143,0.9)",
+              axis: "y1",
+            },
+          ],
+        );
+      }
 
-function renderMonthlyBreakdown(){
-  const groups = groupBy(rounds.filter(r=>r.date), r=>r.date.slice(0,7));
-  const entries = [...groups.entries()].map(([key, list])=>({key, ...statsFor(list)}));
-  entries.sort((a,b)=>a.key.localeCompare(b.key));
+      function renderMonthlyBreakdown() {
+        const groups = groupBy(
+          rounds.filter((r) => r.date),
+          (r) => r.date.slice(0, 7),
+        );
+        const entries = [...groups.entries()].map(([key, list]) => ({
+          key,
+          ...statsFor(list),
+        }));
+        entries.sort((a, b) => a.key.localeCompare(b.key));
 
-  const wrap = document.getElementById('tableMonth');
-  if(entries.length===0){
-    wrap.innerHTML = '<div class="empty-state">' + t('emptyAnalysis') + '</div>';
-  } else {
-    wrap.innerHTML = `
+        const wrap = document.getElementById("tableMonth");
+        if (entries.length === 0) {
+          wrap.innerHTML =
+            '<div class="empty-state">' + t("emptyAnalysis") + "</div>";
+        } else {
+          wrap.innerHTML = `
       <table class="breakdown-table">
         <thead><tr>
-          <th>${t('thMonth')}</th><th>${t('thRounds')}</th><th>${t('thTotalMoney')}</th><th>${t('thAvgMoney')}</th><th>${t('thTotalXP')}</th><th>${t('thAvgXP')}</th>
+          <th>${t("thMonth")}</th><th>${t("thRounds")}</th><th>${t("thTotalMoney")}</th><th>${t("thAvgMoney")}</th><th>${t("thTotalXP")}</th><th>${t("thAvgXP")}</th>
         </tr></thead>
         <tbody>
-          ${entries.slice().reverse().map(e=>`
+          ${entries
+            .slice()
+            .reverse()
+            .map(
+              (e) => `
             <tr>
               <td>${formatMonth(e.key)}</td>
               <td>${e.count}</td>
@@ -1527,692 +1966,881 @@ function renderMonthlyBreakdown(){
               <td class="xp" style="text-align:left">${fmtXP(e.totalXP)}</td>
               <td class="xp" style="text-align:left">${fmtXP(Math.round(e.avgXP))}</td>
             </tr>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </tbody>
       </table>
     `;
-  }
-  drawBarChart('chartMonth', entries.map(e=>formatMonth(e.key)), [
-  {
-    data: entries.map(e=>e.totalMoney),
-    label: t('chartTotalMoneyMonth'),
-    bg: 'rgba(232,163,61,0.55)',
-    border: 'rgba(232,163,61,0.9)',
-    axis: 'y'
-  },
-  {
-    data: entries.map(e=>e.totalXP),
-    label: t('chartTotalXPMonth'),
-    bg: 'rgba(92,139,143,0.55)',
-    border: 'rgba(92,139,143,0.9)',
-    axis: 'y1'
-  }
-]);
-}
-function formatMonth(ym){
-  const [y,m] = ym.split('-');
-  return t('months')[Number(m)-1] + ' ' + y;
-}
-
-function drawBarChart(canvasId, labels, datasets){
-  const ctx = document.getElementById(canvasId);
-  if(charts[canvasId]) charts[canvasId].destroy();
-  if(labels.length===0) return;
-  charts[canvasId] = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: datasets.map(ds=>({
-        label: ds.label,
-        data: ds.data,
-        backgroundColor: ds.bg,
-        borderColor: ds.border,
-        borderWidth: 1,
-        borderRadius: 2,
-        maxBarThickness: 23,
-        yAxisID: ds.axis || 'y'
-      }))
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: datasets.length > 1,
-          labels: { color:'#8b949a', font:{family:'IBM Plex Mono', size:11}, boxWidth:12 }
         }
-      },
-      scales: {
-        x: {
-          ticks: { color:'#8b949a', font:{family:'IBM Plex Mono', size:11} },
-          grid: { color:'rgba(255,255,255,0.04)' }
-        },
-        y: {
-          position: 'left',
-          ticks: { color:'rgba(232,163,61,0.9)', font:{family:'IBM Plex Mono', size:11} },
-          grid: { color:'rgba(255,255,255,0.06)' }
-        },
-        y1: {
-          position: 'right',
-          ticks: { color:'rgba(92,139,143,0.9)', font:{family:'IBM Plex Mono', size:11} },
-          grid: { drawOnChartArea: false }
-        }
+        drawBarChart(
+          "chartMonth",
+          entries.map((e) => formatMonth(e.key)),
+          [
+            {
+              data: entries.map((e) => e.totalMoney),
+              label: t("chartTotalMoneyMonth"),
+              bg: "rgba(232,163,61,0.55)",
+              border: "rgba(232,163,61,0.9)",
+              axis: "y",
+            },
+            {
+              data: entries.map((e) => e.totalXP),
+              label: t("chartTotalXPMonth"),
+              bg: "rgba(92,139,143,0.55)",
+              border: "rgba(92,139,143,0.9)",
+              axis: "y1",
+            },
+          ],
+        );
       }
-    }
-  });
-}
+      function formatMonth(ym) {
+        const [y, m] = ym.split("-");
+        return t("months")[Number(m) - 1] + " " + y;
+      }
 
-function drawPieChart(canvasId, labels, data){
-  const ctx = document.getElementById(canvasId);
-  if(charts[canvasId]) charts[canvasId].destroy();
-  if(labels.length===0) return;
-  const colors = CONFIG.charts.pieColors;
-  charts[canvasId] = new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-      labels,
-      datasets: [{
-        data,
-        backgroundColor: labels.map((_,i)=>colors[i % colors.length]),
-        borderWidth: 0,
-        borderRadius: 6,
-        spacing: 4,
-        hoverOffset: 10
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '62%',
-      animation: { animateRotate: true, animateScale: true },
-      plugins: {
-        legend: {
-          position: 'right',
-          labels: { color:'#8b949a', font:{family:'IBM Plex Mono', size:11}, boxWidth:12, padding:10 }
-        },
-        tooltip: {
-          callbacks: {
-            label: ctx=>{
-              const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
-              const val = ctx.parsed;
-              const pct = total? Math.round((val/total)*1000)/10 : 0;
-              return `${ctx.label}: ${val} ${t('distRoundsSuffix')} (${pct}%)`;
+      function drawBarChart(canvasId, labels, datasets) {
+        const ctx = document.getElementById(canvasId);
+        if (charts[canvasId]) charts[canvasId].destroy();
+        if (labels.length === 0) return;
+        charts[canvasId] = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: datasets.map((ds) => ({
+              label: ds.label,
+              data: ds.data,
+              backgroundColor: ds.bg,
+              borderColor: ds.border,
+              borderWidth: 1,
+              borderRadius: 2,
+              maxBarThickness: 23,
+              yAxisID: ds.axis || "y",
+            })),
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: datasets.length > 1,
+                labels: {
+                  color: "#8b949a",
+                  font: { family: "IBM Plex Mono", size: 11 },
+                  boxWidth: 12,
+                },
+              },
+            },
+            scales: {
+              x: {
+                ticks: {
+                  color: "#8b949a",
+                  font: { family: "IBM Plex Mono", size: 11 },
+                },
+                grid: { color: "rgba(255,255,255,0.04)" },
+              },
+              y: {
+                position: "left",
+                ticks: {
+                  color: "rgba(232,163,61,0.9)",
+                  font: { family: "IBM Plex Mono", size: 11 },
+                },
+                grid: { color: "rgba(255,255,255,0.06)" },
+              },
+              y1: {
+                position: "right",
+                ticks: {
+                  color: "rgba(92,139,143,0.9)",
+                  font: { family: "IBM Plex Mono", size: 11 },
+                },
+                grid: { drawOnChartArea: false },
+              },
+            },
+          },
+        });
+      }
+
+      function drawPieChart(canvasId, labels, data) {
+        const ctx = document.getElementById(canvasId);
+        if (charts[canvasId]) charts[canvasId].destroy();
+        if (labels.length === 0) return;
+        const colors = CONFIG.charts.pieColors;
+        charts[canvasId] = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [
+              {
+                data,
+                backgroundColor: labels.map(
+                  (_, i) => colors[i % colors.length],
+                ),
+                borderWidth: 0,
+                borderRadius: 6,
+                spacing: 4,
+                hoverOffset: 10,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "62%",
+            animation: { animateRotate: true, animateScale: true },
+            plugins: {
+              legend: {
+                position: "right",
+                labels: {
+                  color: "#8b949a",
+                  font: { family: "IBM Plex Mono", size: 11 },
+                  boxWidth: 12,
+                  padding: 10,
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                    const val = ctx.parsed;
+                    const pct = total
+                      ? Math.round((val / total) * 1000) / 10
+                      : 0;
+                    return `${ctx.label}: ${val} ${t("distRoundsSuffix")} (${pct}%)`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function distTableHTML(entries, type) {
+        const total = entries.reduce((s, e) => s + e.count, 0);
+        if (entries.length === 0 || total === 0) {
+          return '<div class="empty-state">' + t("emptyAnalysis") + "</div>";
+        }
+        const isOthers = (key) => key === t("distOthers");
+        const rows = entries
+          .map((e) => {
+            const pct = Math.round((e.count / total) * 1000) / 10;
+            let cell;
+            if (isOthers(e.key)) {
+              cell = escapeHTML(e.key);
+            } else if (type === "map") {
+              cell = `<div class="cell-with-icon"><img class="map-thumb" src="${mapImgSrc(e.key)}" alt="" loading="lazy" onerror="this.remove()">${escapeHTML(e.key)}</div>`;
+            } else {
+              cell = `<div class="cell-with-icon"><img class="condition-thumb" src="${conditionImgSrc(e.key)}" alt="" loading="lazy" onerror="this.remove()">${escapeHTML(e.key)}</div>`;
             }
-          }
-        }
-      }
-    }
-  });
-}
-
-function distTableHTML(entries, type){
-  const total = entries.reduce((s,e)=>s+e.count,0);
-  if(entries.length===0 || total===0){
-    return '<div class="empty-state">' + t('emptyAnalysis') + '</div>';
-  }
-  const isOthers = key => key === t('distOthers');
-  const rows = entries.map(e=>{
-    const pct = Math.round((e.count/total)*1000)/10;
-    let cell;
-    if(isOthers(e.key)){
-      cell = escapeHTML(e.key);
-    } else if(type==='map'){
-      cell = `<div class="cell-with-icon"><img class="map-thumb" src="${mapImgSrc(e.key)}" alt="" loading="lazy" onerror="this.remove()">${escapeHTML(e.key)}</div>`;
-    } else {
-      cell = `<div class="cell-with-icon"><img class="condition-thumb" src="${conditionImgSrc(e.key)}" alt="" loading="lazy" onerror="this.remove()">${escapeHTML(e.key)}</div>`;
-    }
-    return `
+            return `
       <tr>
         <td>${cell}</td>
         <td>${e.count}</td>
         <td>${pct}%</td>
       </tr>
     `;
-  }).join('');
-  return `
+          })
+          .join("");
+        return `
     <table class="breakdown-table">
-      <thead><tr><th></th><th>${t('thRounds')}</th><th>${t('thPercent')}</th></tr></thead>
+      <thead><tr><th></th><th>${t("thRounds")}</th><th>${t("thPercent")}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
   `;
-}
-
-function topNWithOthers(entries, n){
-  if(entries.length<=n) return entries;
-  const top = entries.slice(0,n);
-  const rest = entries.slice(n);
-  const othersCount = rest.reduce((s,e)=>s+e.count,0);
-  return [...top, { key: t('distOthers'), count: othersCount }];
-}
-
-function renderDistribution(){
-  const mapGroups = groupBy(rounds, r=>r.map||'—');
-  const mapEntries = [...mapGroups.entries()].map(([key,list])=>({key, count:list.length}))
-    .sort((a,b)=>b.count-a.count);
-  drawPieChart('chartMapDist', mapEntries.map(e=>e.key), mapEntries.map(e=>e.count));
-  $('#tableMapDist').innerHTML = distTableHTML(mapEntries, 'map');
-
-  const condGroups = groupBy(rounds, r=>r.condition||'—');
-  const condEntriesAll = [...condGroups.entries()].map(([key,list])=>({key, count:list.length}))
-    .sort((a,b)=>b.count-a.count);
-  const condEntries = topNWithOthers(condEntriesAll, CONFIG.ui.distributionTopN);
-  drawPieChart('chartConditionDist', condEntries.map(e=>e.key), condEntries.map(e=>e.count));
-  $('#tableConditionDist').innerHTML = distTableHTML(condEntries, 'condition');
-}
-
-function dateKey(dt){
-  return dt.getFullYear() + '-' +
-    String(dt.getMonth()+1).padStart(2,'0') + '-' +
-    String(dt.getDate()).padStart(2,'0');
-}
-
-function periodRange(kind, ref){
-  const y = ref.getFullYear(), m = ref.getMonth(), d = ref.getDate();
-  if(kind === 'month'){
-    return [dateKey(new Date(y, m, 1)), dateKey(new Date(y, m+1, 1))];
-  }
-  const dow = (ref.getDay() + 6) % 7;
-  return [dateKey(new Date(y, m, d - dow)), dateKey(new Date(y, m, d - dow + 7))];
-}
-
-function periodStartKey(kind, dateStr){
-  const [y,m,d] = dateStr.split('-').map(Number);
-  return periodRange(kind, new Date(y, m-1, d))[0];
-}
-
-function badgeMin(cfg, kind, fallback){
-  const m = cfg.minRounds;
-  if(m !== null && typeof m === 'object') return Number(m[kind]) || fallback;
-  return m == null ? fallback : Number(m);
-}
-
-function computeBadges(kind, ref){
-  const rulesCfg = CONFIG.badgeRules || {};
-  const [startKey, endKey] = periodRange(kind, ref || new Date());
-  const inPeriod = rounds.filter(r => r.date && r.date >= startKey && r.date < endKey);
-  if(inPeriod.length === 0) return [];
-
-  const cur = statsFor(inPeriod);
-  const all = statsFor(rounds);
-
-  const rules = {
-    record(){
-      const best = [topRounds('money', 1)[0], topRounds('xp', 1)[0]];
-      return best.some(r => r && (Number(r.money) > 0 || Number(r.xp) > 0) &&
-        inPeriod.some(p => p.id === r.id)) ? {} : null;
-    },
-    deathless(cfg){
-      const n = badgeMin(cfg, kind, 3);
-      return cur.count >= n && cur.deaths === 0 ? { n } : null;
-    },
-    grinder(cfg){
-      const n = badgeMin(cfg, kind, 10);
-      return cur.count >= n ? { n } : null;
-    },
-    aboveAvg(cfg){
-      const n = badgeMin(cfg, kind, 3);
-      const metrics = cfg.metrics || ['money', 'xp'];
-      const ok = (metrics.includes('money') && cur.avgMoney > all.avgMoney) ||
-                 (metrics.includes('xp') && cur.avgXP > all.avgXP);
-      return cur.count >= n && ok ? { n } : null;
-    },
-    best(cfg){
-      const groups = groupBy(rounds.filter(r => r.date), r => periodStartKey(kind, r.date));
-      if(groups.size < (cfg.minPeriods || 2) || cur.totalMoney <= 0) return null;
-      const maxTotal = Math.max(...[...groups.values()].map(l => statsFor(l).totalMoney));
-      return cur.totalMoney >= maxTotal ? {} : null;
-    }
-  };
-
-  return Object.keys(rulesCfg).flatMap(key => {
-    const cfg = rulesCfg[key];
-    if(!cfg || cfg.enabled === false || !rules[key]) return [];
-    if(cfg.periods && !cfg.periods.includes(kind)) return [];
-    const result = rules[key](cfg);
-    return result ? [{ key, n: result.n }] : [];
-  });
-}
-
-function renderBadgeList(elId, kind){
-  const el = document.getElementById(elId);
-  if(!el) return;
-  const badges = computeBadges(kind);
-  if(badges.length === 0){
-    el.innerHTML = `<span class="badge-none">${t('badgeNone')}</span>`;
-    return;
-  }
-  el.innerHTML = badges.map(({key, n}) => {
-    const tip = t('badgeTip_' + key).replace('{n}', n ?? '');
-    return `<span class="badge-chip" title="${escapeHTML(tip)}">
-      <img src="/images/misc/badge_${key}.webp" alt="" onerror="this.remove()">
-      ${escapeHTML(t('badge_' + key))}
-    </span>`;
-  }).join('');
-}
-
-function renderBadges(){
-  renderBadgeList('badgesWeek', 'week');
-  renderBadgeList('badgesMonth', 'month');
-}
-
-let soundEnabled = localStorage.getItem('arclog-sound') !== 'off';
-let soundVolume = Number(localStorage.getItem('arclog-sound-vol') ?? 0.4);
-let audioCtx = null;
-let lastTick = 0;
-const canHover = window.matchMedia('(hover: hover)').matches;
-
-function unlockAudio(){
-  if(!audioCtx){
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return;
-    audioCtx = new AC();
-  }
-  if(audioCtx.state === 'suspended') audioCtx.resume();
-}
-['pointerdown','keydown'].forEach(ev =>
-  document.addEventListener(ev, unlockAudio, { once:false, passive:true })
-);
-
-function playTick(){
-  if(!soundEnabled || soundVolume <= 0 || !audioCtx || audioCtx.state !== 'running') return;
-  const nowMs = performance.now();
-  if(nowMs - lastTick < 50) return;
-  lastTick = nowMs;
-
-  const t0 = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'square';
-  osc.frequency.setValueAtTime(1800, t0);
-  osc.frequency.exponentialRampToValueAtTime(900, t0 + 0.04);
-  gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.06 * soundVolume), t0 + 0.003);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
-  osc.connect(gain).connect(audioCtx.destination);
-  osc.start(t0);
-  osc.stop(t0 + 0.06);
-}
-function soundReady(){
-  return soundEnabled && soundVolume > 0 && audioCtx && audioCtx.state === 'running';
-}
-
-let noiseBuf = null;
-function getNoiseBuffer(){
-  if(!noiseBuf){
-    const len = Math.floor(audioCtx.sampleRate * 0.7);
-    noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  }
-  return noiseBuf;
-}
-
-function playSwoosh(){
-  if(!soundReady()) return;
-  const t0 = audioCtx.currentTime;
-  const dur = 0.55;
-
-  const src = audioCtx.createBufferSource();
-  src.buffer = getNoiseBuffer();
-
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.Q.value = 1.1;
-  filter.frequency.setValueAtTime(250, t0);
-  filter.frequency.exponentialRampToValueAtTime(3600, t0 + dur * 0.55);
-  filter.frequency.exponentialRampToValueAtTime(1000, t0 + dur);
-
-  const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.35 * soundVolume), t0 + dur * 0.35);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-
-  src.connect(filter).connect(gain).connect(audioCtx.destination);
-  src.start(t0);
-  src.stop(t0 + dur + 0.05);
-}
-
-function playCountUp(durationMs){
-  if(!soundReady()) return;
-  const t0 = audioCtx.currentTime;
-  const dur = durationMs / 1000;
-  const steps = 14;
-  const peak = Math.max(0.0001, 0.05 * soundVolume);
-
-  for(let i = 0; i < steps; i++){
-    const p = i / steps;
-    const at = t0 + dur * (1 - Math.pow(1 - p, 1 / 3));
-    const freq = 600 + 900 * p;
-
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, at);
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(peak, at + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.035);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(at);
-    osc.stop(at + 0.045);
-  }
-
-  const end = t0 + dur;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(2000, end);
-  gain.gain.setValueAtTime(0.0001, end);
-  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.08 * soundVolume), end + 0.005);
-  gain.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
-  osc.connect(gain).connect(audioCtx.destination);
-  osc.start(end);
-  osc.stop(end + 0.3);
-}
-
-document.addEventListener('mouseover', e=>{
-  if(!canHover) return;
-  const row = e.target.closest('tbody tr[data-id]');
-  if(!row || row.contains(e.relatedTarget)) return;
-  playTick();
-});
-
-const soundEnabledEl = $('#soundEnabled');
-const soundVolumeEl = $('#soundVolume');
-soundEnabledEl.checked = soundEnabled;
-soundVolumeEl.value = soundVolume;
-soundEnabledEl.addEventListener('change', ()=>{
-  soundEnabled = soundEnabledEl.checked;
-  localStorage.setItem('arclog-sound', soundEnabled ? 'on' : 'off');
-});
-soundVolumeEl.addEventListener('input', ()=>{
-  soundVolume = Number(soundVolumeEl.value);
-  localStorage.setItem('arclog-sound-vol', soundVolume);
-});
-soundVolumeEl.addEventListener('change', ()=>{ unlockAudio(); playTick(); });
-
-function updateDatalists(){
-  const conds = [...new Set(rounds.map(r=>r.condition).filter(Boolean))].sort();
-  $('#conditionOptions').innerHTML = conds.map(c=>`<option value="${escapeHTML(c)}">`).join('');
-}
-
-function refreshAll(){
-  const s = statsFor(rounds);
-  $('#runCountVal').textContent = s.count;
-  $('#deathCountVal').textContent = s.deaths;
-  $('#totalMoneyVal').textContent = fmtMoney(s.totalMoney);
-  $('#totalXPVal').textContent = fmtXP(s.totalXP);
-  renderBadges();
-  renderRecentTable();
-  updateDatalists();
-  if($('#view-list').classList.contains('active')) renderFullTable();
-  if($('#view-analysis').classList.contains('active')) renderAnalysis();
-  if($('#view-distribution').classList.contains('active')) renderDistribution();
-  if($('#view-loot').classList.contains('active')) renderLoot();
-  if($('#view-trophy').classList.contains('active')) renderTrophy();
-}
-
-let importPayload = null;
-let importPreview = null;
-let importBusy = false;
-let importNotes = [];
-
-const tpl = (str, vars) => Object.entries(vars).reduce(
-  (s, [k, v]) => s.replace('{' + k + '}', v), str);
-
-// ---------- CSV → Import-Payload ----------
-const CSV_HEADERS = {
-  number:    ['#', 'nr', 'nr.', 'no', 'no.', 'number', 'nummer'],
-  date:      ['date', 'datum'],
-  time:      ['time', 'zeit', 'uhrzeit'],
-  map:       ['map'],
-  condition: ['condition', 'map condition', 'map-condition'],
-  money:     ['$', 'money', 'geld'],
-  xp:        ['xp']
-};
-
-const CSV_OPTIONAL = {
-  loadout:   ['loadout'],
-  squadSize: ['squadsize', 'squad size', 'squad'],
-  type:      ['type', 'round type', 'rundentyp', 'typ'],
-  comment:   ['comment', 'kommentar']
-};
-
-const MAP_ALIASES = { dam: 'Dam Battlegrounds' };
-const CONDITION_ALIASES = { None: 'Clear' };
-
-function parseCsv(text){
-  text = text.replace(/^\uFEFF/, '');
-  const first = text.split(/\r?\n/, 1)[0];
-  const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
-  const rows = [];
-  let row = [], cell = '', inQ = false;
-  for(let i = 0; i < text.length; i++){
-    const c = text[i];
-    if(inQ){
-      if(c === '"'){
-        if(text[i + 1] === '"'){ cell += '"'; i++; } else inQ = false;
-      } else cell += c;
-    } else if(c === '"') inQ = true;
-    else if(c === sep){ row.push(cell); cell = ''; }
-    else if(c === '\n' || c === '\r'){
-      if(c === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell); cell = ''; rows.push(row); row = [];
-    } else cell += c;
-  }
-  if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
-  return rows.filter(r => r.some(v => v.trim() !== ''));
-}
-
-function csvDate(v){
-  v = v.trim();
-  const m = v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : v;
-}
-function csvTime(v){
-  v = v.trim();
-  const m = v.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
-  return m ? m[1].padStart(2, '0') + ':' + m[2] : v;
-}
-function csvInt(v){
-  let s = String(v).trim().replace(/[$\s]/g, '');
-  if(/^-?\d{1,3}([.,']\d{3})+$/.test(s)) s = s.replace(/[.,']/g, '');   // Tausendertrenner
-  const n = Number(s);
-  return s !== '' && Number.isFinite(n) ? n : 'invalid';   // der Server zählt das als ungültig
-}
-function csvMap(v){
-  const name = v.trim();
-  const key = name.toLowerCase();
-  return (CONFIG.maps || []).find(m => m.toLowerCase() === key) || MAP_ALIASES[key] || name;
-}
-
-function csvCondition(v){
-  const name = v.trim();
-  return CONDITION_ALIASES[name.toLowerCase()] || name;
-}
-
-function csvToPayload(text){
-  const rows = parseCsv(text);
-  if(rows.length === 0) throw new Error(t('importCsvEmpty'));
-
-  const header = rows[0].map(h => h.trim().toLowerCase());
-  const idx = {};
-  for(const [field, names] of Object.entries(CSV_HEADERS)){
-    idx[field] = header.findIndex(h => names.includes(h));
-    if(idx[field] < 0) throw new Error(tpl(t('importCsvHeaders'), { col: names[0] }));
-  }
-  const optIdx = {};
-for(const [field, names] of Object.entries(CSV_OPTIONAL)){
-  optIdx[field] = header.findIndex(h => names.includes(h));
-}
-const optCell = (r, field) => optIdx[field] < 0 ? '' : (r[optIdx[field]] ?? '').trim();
-const optNum  = (r, field) => { const v = optCell(r, field); return v === '' ? null : csvInt(v); };
-
-  const cell = (r, field) => (r[idx[field]] ?? '');
-  const rounds = rows.slice(1).map(r => ({
-    number: csvInt(cell(r, 'number')),
-    date: csvDate(cell(r, 'date')),
-    time: csvTime(cell(r, 'time')),
-    map: csvMap(cell(r, 'map')),
-    condition: csvCondition(cell(r, 'condition')),
-    money: csvInt(cell(r, 'money')),
-    xp: csvInt(cell(r, 'xp')),
-      loadout: optNum(r, 'loadout'),
-  squadSize: optNum(r, 'squadSize'),
-  type: optCell(r, 'type'),
-  comment: optCell(r, 'comment')
-  }));
-
-  const known = new Set((CONFIG.maps || []).map(m => m.toLowerCase()));
-  const unknown = [...new Set(rounds.map(r => r.map).filter(m => m && !known.has(m.toLowerCase())))];
-  const notes = unknown.length ? [tpl(t('importNoteMaps'), { maps: unknown.join(', ') })] : [];
-
-  return { payload: { app: 'arc-log', schemaVersion: 1, rounds }, notes };
-}
-
-function importMode(){
-  return document.querySelector('input[name="importMode"]:checked').value;
-}
-
-function showImportMsg(text, kind){
-  const msg = $('#importMsg');
-  msg.textContent = text;
-  msg.classList.remove('ok','err');
-  msg.classList.add(kind, 'show');
-  setTimeout(()=>msg.classList.remove('show'), 4000);
-}
-
-async function postImport(dryRun){
-  const res = await fetch(`/api/import?mode=${importMode()}&dryRun=${dryRun ? 1 : 0}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(importPayload)
-  });
-  const data = await res.json().catch(() => ({}));
-  if(!res.ok) throw new Error(data.error || t('importError'));
-  return data;
-}
-
-function renderImportPreview(){
-  const el = $('#importPreview');
-  const p = importPreview;
-  if(!p){ el.classList.add('hidden'); el.innerHTML = ''; return; }
-  const vars = { new: fmtXP(p.inserted), dup: fmtXP(p.duplicates), del: fmtXP(p.deleted), invalid: fmtXP(p.invalid) };
-  const lines = [ tpl(t(p.mode === 'replace' ? 'importPreviewReplace' : 'importPreviewMerge'), vars) ];
-  if(p.lootUpdated != null) lines.push(tpl(t('importPreviewLoot'), { n: p.lootUpdated }));
-  if(p.loadoutsUpdated != null) lines.push(tpl(t('importPreviewLoadouts'), { n: p.loadoutsUpdated }));
-  if(p.rankApplied) lines.push(t('importPreviewRank'));
-  if(p.errors.length) lines.push(tpl(t('importPreviewInvalidRows'), { rows: p.errors.join(', ') }));
-  importNotes.forEach(n => lines.push(n));
-  el.innerHTML = lines.map(l => `<div>${escapeHTML(l)}</div>`).join('');
-  el.classList.remove('hidden');
-}
-
-function updateImportUI(){
-  const replace = importMode() === 'replace';
-  const word = t('importConfirmWord');
-  $('#importBtn').textContent = t(replace ? 'importBtnReplace' : 'importBtnMerge');
-  $('#importConfirmLabel').textContent = tpl(t('importConfirmLabel'), { word });
-  $('#importConfirmRow').classList.toggle('hidden', !(replace && importPreview));
-  const confirmed = !replace || $('#importConfirm').value.trim() === word;
-  $('#importBtn').disabled = !importPreview || !confirmed || importBusy;
-  renderImportPreview();
-}
-
-async function refreshImportPreview(){
-  importPreview = null;
-  $('#importConfirm').value = '';
-  if(importPayload){
-    try{
-      importPreview = await postImport(true);
-    }catch(err){
-      showImportMsg(err.message, 'err');
-    }
-  }
-  updateImportUI();
-}
-
-$('#importFile').addEventListener('change', async e => {
-  importPayload = null;
-  importNotes = [];
-  const file = e.target.files[0];
-  if(file){
-    try{
-      const text = await file.text();
-      if(/\.csv$/i.test(file.name)){
-        const r = csvToPayload(text);
-        importPayload = r.payload;
-        importNotes = r.notes;
-      } else {
-        importPayload = JSON.parse(text);
       }
-    }catch(err){
-      showImportMsg(err instanceof SyntaxError ? t('importInvalidFile') : err.message, 'err');
-    }
-  }
-  await refreshImportPreview();
-});
 
-document.querySelectorAll('input[name="importMode"]').forEach(r =>
-  r.addEventListener('change', refreshImportPreview));
-$('#importConfirm').addEventListener('input', updateImportUI);
+      function topNWithOthers(entries, n) {
+        if (entries.length <= n) return entries;
+        const top = entries.slice(0, n);
+        const rest = entries.slice(n);
+        const othersCount = rest.reduce((s, e) => s + e.count, 0);
+        return [...top, { key: t("distOthers"), count: othersCount }];
+      }
 
-$('#importBtn').addEventListener('click', async () => {
-  importBusy = true;
-  updateImportUI();
-  try{
-    const result = await postImport(false);
-    await Promise.all([loadRounds(), loadLoot(), loadSettings(), loadLoadouts()]);
-    populateLoadoutSelect();
-    renderProfile();
-    exitEditMode();
-    refreshAll();
-    setStatus('ok');
-    importPayload = null;
-    importPreview = null;
-    importNotes = [];
-    $('#importFile').value = '';
-    $('#importConfirm').value = '';
-    showImportMsg(tpl(t('importDone'), { n: fmtXP(result.inserted) }), 'ok');
-  }catch(err){
-    showImportMsg(err.message, 'err');
-    setStatus('err');
-  }finally{
-    importBusy = false;
-    updateImportUI();
-  }
-});
+      function renderDistribution() {
+        const mapGroups = groupBy(rounds, (r) => r.map || "—");
+        const mapEntries = [...mapGroups.entries()]
+          .map(([key, list]) => ({ key, count: list.length }))
+          .sort((a, b) => b.count - a.count);
+        drawPieChart(
+          "chartMapDist",
+          mapEntries.map((e) => e.key),
+          mapEntries.map((e) => e.count),
+        );
+        $("#tableMapDist").innerHTML = distTableHTML(mapEntries, "map");
 
-(async function init(){
-  applyIcons();
-  await loadConfig();
-  if(!localStorage.getItem('arclog-lang') && CONFIG.ui.defaultLanguage){
-    currentLang = CONFIG.ui.defaultLanguage;
-  }
-  applyStaticTranslations();
-  loadSteamProfile();
-  renderMapOptions();
-  renderTypeOptions();
-  populateFilterOptions();
-  prefillForm();
-  renderTicker();
-  try{
-    await loadRounds();
-    await loadLoot();
-    await loadLoadouts();
-    setStatus('ok');
-  }catch(err){
-    setStatus('err');
-  }
-  try{
-    await loadSettings();
-  }catch(err){
-    rankCatalog = [];
-    currentRank = null;
-  }
-  renderProfile();
-  populateLoadoutSelect();
-  refreshAll();
-})();
-</script>
-</body>
+        const condGroups = groupBy(rounds, (r) => r.condition || "—");
+        const condEntriesAll = [...condGroups.entries()]
+          .map(([key, list]) => ({ key, count: list.length }))
+          .sort((a, b) => b.count - a.count);
+        const condEntries = topNWithOthers(
+          condEntriesAll,
+          CONFIG.ui.distributionTopN,
+        );
+        drawPieChart(
+          "chartConditionDist",
+          condEntries.map((e) => e.key),
+          condEntries.map((e) => e.count),
+        );
+        $("#tableConditionDist").innerHTML = distTableHTML(
+          condEntries,
+          "condition",
+        );
+      }
+
+      function dateKey(dt) {
+        return (
+          dt.getFullYear() +
+          "-" +
+          String(dt.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(dt.getDate()).padStart(2, "0")
+        );
+      }
+
+      function periodRange(kind, ref) {
+        const y = ref.getFullYear(),
+          m = ref.getMonth(),
+          d = ref.getDate();
+        if (kind === "month") {
+          return [dateKey(new Date(y, m, 1)), dateKey(new Date(y, m + 1, 1))];
+        }
+        const dow = (ref.getDay() + 6) % 7;
+        return [
+          dateKey(new Date(y, m, d - dow)),
+          dateKey(new Date(y, m, d - dow + 7)),
+        ];
+      }
+
+      function periodStartKey(kind, dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        return periodRange(kind, new Date(y, m - 1, d))[0];
+      }
+
+      function badgeMin(cfg, kind, fallback) {
+        const m = cfg.minRounds;
+        if (m !== null && typeof m === "object")
+          return Number(m[kind]) || fallback;
+        return m == null ? fallback : Number(m);
+      }
+
+      function computeBadges(kind, ref) {
+        const rulesCfg = CONFIG.badgeRules || {};
+        const [startKey, endKey] = periodRange(kind, ref || new Date());
+        const inPeriod = rounds.filter(
+          (r) => r.date && r.date >= startKey && r.date < endKey,
+        );
+        if (inPeriod.length === 0) return [];
+
+        const cur = statsFor(inPeriod);
+        const all = statsFor(rounds);
+
+        const rules = {
+          record() {
+            const best = [topRounds("money", 1)[0], topRounds("xp", 1)[0]];
+            return best.some(
+              (r) =>
+                r &&
+                (Number(r.money) > 0 || Number(r.xp) > 0) &&
+                inPeriod.some((p) => p.id === r.id),
+            )
+              ? {}
+              : null;
+          },
+          deathless(cfg) {
+            const n = badgeMin(cfg, kind, 3);
+            return cur.count >= n && cur.deaths === 0 ? { n } : null;
+          },
+          grinder(cfg) {
+            const n = badgeMin(cfg, kind, 10);
+            return cur.count >= n ? { n } : null;
+          },
+          aboveAvg(cfg) {
+            const n = badgeMin(cfg, kind, 3);
+            const metrics = cfg.metrics || ["money", "xp"];
+            const ok =
+              (metrics.includes("money") && cur.avgMoney > all.avgMoney) ||
+              (metrics.includes("xp") && cur.avgXP > all.avgXP);
+            return cur.count >= n && ok ? { n } : null;
+          },
+          best(cfg) {
+            const groups = groupBy(
+              rounds.filter((r) => r.date),
+              (r) => periodStartKey(kind, r.date),
+            );
+            if (groups.size < (cfg.minPeriods || 2) || cur.totalMoney <= 0)
+              return null;
+            const maxTotal = Math.max(
+              ...[...groups.values()].map((l) => statsFor(l).totalMoney),
+            );
+            return cur.totalMoney >= maxTotal ? {} : null;
+          },
+        };
+
+        return Object.keys(rulesCfg).flatMap((key) => {
+          const cfg = rulesCfg[key];
+          if (!cfg || cfg.enabled === false || !rules[key]) return [];
+          if (cfg.periods && !cfg.periods.includes(kind)) return [];
+          const result = rules[key](cfg);
+          return result ? [{ key, n: result.n }] : [];
+        });
+      }
+
+      function renderBadgeList(elId, kind) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const badges = computeBadges(kind);
+        if (badges.length === 0) {
+          el.innerHTML = `<span class="badge-none">${t("badgeNone")}</span>`;
+          return;
+        }
+        el.innerHTML = badges
+          .map(({ key, n }) => {
+            const tip = t("badgeTip_" + key).replace("{n}", n ?? "");
+            return `<span class="badge-chip" title="${escapeHTML(tip)}">
+      <img src="/images/misc/badge_${key}.webp" alt="" onerror="this.remove()">
+      ${escapeHTML(t("badge_" + key))}
+    </span>`;
+          })
+          .join("");
+      }
+
+      function renderBadges() {
+        renderBadgeList("badgesWeek", "week");
+        renderBadgeList("badgesMonth", "month");
+      }
+
+      let soundEnabled = localStorage.getItem("arclog-sound") !== "off";
+      let soundVolume = Number(localStorage.getItem("arclog-sound-vol") ?? 0.4);
+      let audioCtx = null;
+      let lastTick = 0;
+      const canHover = window.matchMedia("(hover: hover)").matches;
+
+      function unlockAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+      ["pointerdown", "keydown"].forEach((ev) =>
+        document.addEventListener(ev, unlockAudio, {
+          once: false,
+          passive: true,
+        }),
+      );
+
+      function playTick() {
+        if (
+          !soundEnabled ||
+          soundVolume <= 0 ||
+          !audioCtx ||
+          audioCtx.state !== "running"
+        )
+          return;
+        const nowMs = performance.now();
+        if (nowMs - lastTick < 50) return;
+        lastTick = nowMs;
+
+        const t0 = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(1800, t0);
+        osc.frequency.exponentialRampToValueAtTime(900, t0 + 0.04);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(
+          Math.max(0.0001, 0.06 * soundVolume),
+          t0 + 0.003,
+        );
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.06);
+      }
+      function soundReady() {
+        return (
+          soundEnabled &&
+          soundVolume > 0 &&
+          audioCtx &&
+          audioCtx.state === "running"
+        );
+      }
+
+      let noiseBuf = null;
+      function getNoiseBuffer() {
+        if (!noiseBuf) {
+          const len = Math.floor(audioCtx.sampleRate * 0.7);
+          noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        }
+        return noiseBuf;
+      }
+
+      function playSwoosh() {
+        if (!soundReady()) return;
+        const t0 = audioCtx.currentTime;
+        const dur = 0.55;
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = getNoiseBuffer();
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.value = 1.1;
+        filter.frequency.setValueAtTime(250, t0);
+        filter.frequency.exponentialRampToValueAtTime(3600, t0 + dur * 0.55);
+        filter.frequency.exponentialRampToValueAtTime(1000, t0 + dur);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(
+          Math.max(0.0001, 0.35 * soundVolume),
+          t0 + dur * 0.35,
+        );
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        src.connect(filter).connect(gain).connect(audioCtx.destination);
+        src.start(t0);
+        src.stop(t0 + dur + 0.05);
+      }
+
+      function playCountUp(durationMs) {
+        if (!soundReady()) return;
+        const t0 = audioCtx.currentTime;
+        const dur = durationMs / 1000;
+        const steps = 14;
+        const peak = Math.max(0.0001, 0.05 * soundVolume);
+
+        for (let i = 0; i < steps; i++) {
+          const p = i / steps;
+          const at = t0 + dur * (1 - Math.pow(1 - p, 1 / 3));
+          const freq = 600 + 900 * p;
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, at);
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(peak, at + 0.003);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.035);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(at);
+          osc.stop(at + 0.045);
+        }
+
+        const end = t0 + dur;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(2000, end);
+        gain.gain.setValueAtTime(0.0001, end);
+        gain.gain.exponentialRampToValueAtTime(
+          Math.max(0.0001, 0.08 * soundVolume),
+          end + 0.005,
+        );
+        gain.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(end);
+        osc.stop(end + 0.3);
+      }
+
+      document.addEventListener("mouseover", (e) => {
+        if (!canHover) return;
+        const row = e.target.closest("tbody tr[data-id]");
+        if (!row || row.contains(e.relatedTarget)) return;
+        playTick();
+      });
+
+      const soundEnabledEl = $("#soundEnabled");
+      const soundVolumeEl = $("#soundVolume");
+      soundEnabledEl.checked = soundEnabled;
+      soundVolumeEl.value = soundVolume;
+      soundEnabledEl.addEventListener("change", () => {
+        soundEnabled = soundEnabledEl.checked;
+        localStorage.setItem("arclog-sound", soundEnabled ? "on" : "off");
+      });
+      soundVolumeEl.addEventListener("input", () => {
+        soundVolume = Number(soundVolumeEl.value);
+        localStorage.setItem("arclog-sound-vol", soundVolume);
+      });
+      soundVolumeEl.addEventListener("change", () => {
+        unlockAudio();
+        playTick();
+      });
+
+      function updateDatalists() {
+        const conds = [
+          ...new Set(rounds.map((r) => r.condition).filter(Boolean)),
+        ].sort();
+        $("#conditionOptions").innerHTML = conds
+          .map((c) => `<option value="${escapeHTML(c)}">`)
+          .join("");
+      }
+
+      function refreshAll() {
+        const s = statsFor(rounds);
+        $("#runCountVal").textContent = s.count;
+        $("#deathCountVal").textContent = s.deaths;
+        $("#totalMoneyVal").textContent = fmtMoney(s.totalMoney);
+        $("#totalXPVal").textContent = fmtXP(s.totalXP);
+        renderBadges();
+        renderRecentTable();
+        updateDatalists();
+        if ($("#view-list").classList.contains("active")) renderFullTable();
+        if ($("#view-analysis").classList.contains("active")) renderAnalysis();
+        if ($("#view-distribution").classList.contains("active"))
+          renderDistribution();
+        if ($("#view-loot").classList.contains("active")) renderLoot();
+        if ($("#view-trophy").classList.contains("active")) renderTrophy();
+      }
+
+      let importPayload = null;
+      let importPreview = null;
+      let importBusy = false;
+      let importNotes = [];
+
+      const tpl = (str, vars) =>
+        Object.entries(vars).reduce(
+          (s, [k, v]) => s.replace("{" + k + "}", v),
+          str,
+        );
+
+      // ---------- CSV → Import-Payload ----------
+      const CSV_HEADERS = {
+        number: ["#", "nr", "nr.", "no", "no.", "number", "nummer"],
+        date: ["date", "datum"],
+        time: ["time", "zeit", "uhrzeit"],
+        map: ["map"],
+        condition: ["condition", "map condition", "map-condition"],
+        money: ["$", "money", "geld"],
+        xp: ["xp"],
+      };
+
+      const CSV_OPTIONAL = {
+        loadout: ["loadout"],
+        squadSize: ["squadsize", "squad size", "squad"],
+        type: ["type", "round type", "rundentyp", "typ"],
+        comment: ["comment", "kommentar"],
+      };
+
+      const MAP_ALIASES = { dam: "Dam Battlegrounds" };
+      const CONDITION_ALIASES = { None: "Clear" };
+
+      function parseCsv(text) {
+        text = text.replace(/^\uFEFF/, "");
+        const first = text.split(/\r?\n/, 1)[0];
+        const sep =
+          (first.match(/;/g) || []).length > (first.match(/,/g) || []).length
+            ? ";"
+            : ",";
+        const rows = [];
+        let row = [],
+          cell = "",
+          inQ = false;
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (inQ) {
+            if (c === '"') {
+              if (text[i + 1] === '"') {
+                cell += '"';
+                i++;
+              } else inQ = false;
+            } else cell += c;
+          } else if (c === '"') inQ = true;
+          else if (c === sep) {
+            row.push(cell);
+            cell = "";
+          } else if (c === "\n" || c === "\r") {
+            if (c === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell);
+            cell = "";
+            rows.push(row);
+            row = [];
+          } else cell += c;
+        }
+        if (cell !== "" || row.length) {
+          row.push(cell);
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((v) => v.trim() !== ""));
+      }
+
+      function csvDate(v) {
+        v = v.trim();
+        const m = v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        return m
+          ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
+          : v;
+      }
+      function csvTime(v) {
+        v = v.trim();
+        const m = v.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        return m ? m[1].padStart(2, "0") + ":" + m[2] : v;
+      }
+      function csvInt(v) {
+        let s = String(v).trim().replace(/[$\s]/g, "");
+        if (/^-?\d{1,3}([.,']\d{3})+$/.test(s)) s = s.replace(/[.,']/g, ""); // Tausendertrenner
+        const n = Number(s);
+        return s !== "" && Number.isFinite(n) ? n : "invalid"; // der Server zählt das als ungültig
+      }
+      function csvMap(v) {
+        const name = v.trim();
+        const key = name.toLowerCase();
+        return (
+          (CONFIG.maps || []).find((m) => m.toLowerCase() === key) ||
+          MAP_ALIASES[key] ||
+          name
+        );
+      }
+
+      function csvCondition(v) {
+        const name = v.trim();
+        return CONDITION_ALIASES[name.toLowerCase()] || name;
+      }
+
+      function csvToPayload(text) {
+        const rows = parseCsv(text);
+        if (rows.length === 0) throw new Error(t("importCsvEmpty"));
+
+        const header = rows[0].map((h) => h.trim().toLowerCase());
+        const idx = {};
+        for (const [field, names] of Object.entries(CSV_HEADERS)) {
+          idx[field] = header.findIndex((h) => names.includes(h));
+          if (idx[field] < 0)
+            throw new Error(tpl(t("importCsvHeaders"), { col: names[0] }));
+        }
+        const optIdx = {};
+        for (const [field, names] of Object.entries(CSV_OPTIONAL)) {
+          optIdx[field] = header.findIndex((h) => names.includes(h));
+        }
+        const optCell = (r, field) =>
+          optIdx[field] < 0 ? "" : (r[optIdx[field]] ?? "").trim();
+        const optNum = (r, field) => {
+          const v = optCell(r, field);
+          return v === "" ? null : csvInt(v);
+        };
+
+        const cell = (r, field) => r[idx[field]] ?? "";
+        const rounds = rows.slice(1).map((r) => ({
+          number: csvInt(cell(r, "number")),
+          date: csvDate(cell(r, "date")),
+          time: csvTime(cell(r, "time")),
+          map: csvMap(cell(r, "map")),
+          condition: csvCondition(cell(r, "condition")),
+          money: csvInt(cell(r, "money")),
+          xp: csvInt(cell(r, "xp")),
+          loadout: optNum(r, "loadout"),
+          squadSize: optNum(r, "squadSize"),
+          type: optCell(r, "type"),
+          comment: optCell(r, "comment"),
+        }));
+
+        const known = new Set((CONFIG.maps || []).map((m) => m.toLowerCase()));
+        const unknown = [
+          ...new Set(
+            rounds
+              .map((r) => r.map)
+              .filter((m) => m && !known.has(m.toLowerCase())),
+          ),
+        ];
+        const notes = unknown.length
+          ? [tpl(t("importNoteMaps"), { maps: unknown.join(", ") })]
+          : [];
+
+        return { payload: { app: "arc-log", schemaVersion: 1, rounds }, notes };
+      }
+
+      function importMode() {
+        return document.querySelector('input[name="importMode"]:checked').value;
+      }
+
+      function showImportMsg(text, kind) {
+        const msg = $("#importMsg");
+        msg.textContent = text;
+        msg.classList.remove("ok", "err");
+        msg.classList.add(kind, "show");
+        setTimeout(() => msg.classList.remove("show"), 4000);
+      }
+
+      async function postImport(dryRun) {
+        const res = await fetch(
+          `/api/import?mode=${importMode()}&dryRun=${dryRun ? 1 : 0}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(importPayload),
+          },
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || t("importError"));
+        return data;
+      }
+
+      function renderImportPreview() {
+        const el = $("#importPreview");
+        const p = importPreview;
+        if (!p) {
+          el.classList.add("hidden");
+          el.innerHTML = "";
+          return;
+        }
+        const vars = {
+          new: fmtXP(p.inserted),
+          dup: fmtXP(p.duplicates),
+          del: fmtXP(p.deleted),
+          invalid: fmtXP(p.invalid),
+        };
+        const lines = [
+          tpl(
+            t(
+              p.mode === "replace"
+                ? "importPreviewReplace"
+                : "importPreviewMerge",
+            ),
+            vars,
+          ),
+        ];
+        if (p.lootUpdated != null)
+          lines.push(tpl(t("importPreviewLoot"), { n: p.lootUpdated }));
+        if (p.loadoutsUpdated != null)
+          lines.push(tpl(t("importPreviewLoadouts"), { n: p.loadoutsUpdated }));
+        if (p.rankApplied) lines.push(t("importPreviewRank"));
+        if (p.errors.length)
+          lines.push(
+            tpl(t("importPreviewInvalidRows"), { rows: p.errors.join(", ") }),
+          );
+        importNotes.forEach((n) => lines.push(n));
+        el.innerHTML = lines.map((l) => `<div>${escapeHTML(l)}</div>`).join("");
+        el.classList.remove("hidden");
+      }
+
+      function updateImportUI() {
+        const replace = importMode() === "replace";
+        const word = t("importConfirmWord");
+        $("#importBtn").textContent = t(
+          replace ? "importBtnReplace" : "importBtnMerge",
+        );
+        $("#importConfirmLabel").textContent = tpl(t("importConfirmLabel"), {
+          word,
+        });
+        $("#importConfirmRow").classList.toggle(
+          "hidden",
+          !(replace && importPreview),
+        );
+        const confirmed = !replace || $("#importConfirm").value.trim() === word;
+        $("#importBtn").disabled = !importPreview || !confirmed || importBusy;
+        renderImportPreview();
+      }
+
+      async function refreshImportPreview() {
+        importPreview = null;
+        $("#importConfirm").value = "";
+        if (importPayload) {
+          try {
+            importPreview = await postImport(true);
+          } catch (err) {
+            showImportMsg(err.message, "err");
+          }
+        }
+        updateImportUI();
+      }
+
+      $("#importFile").addEventListener("change", async (e) => {
+        importPayload = null;
+        importNotes = [];
+        const file = e.target.files[0];
+        if (file) {
+          try {
+            const text = await file.text();
+            if (/\.csv$/i.test(file.name)) {
+              const r = csvToPayload(text);
+              importPayload = r.payload;
+              importNotes = r.notes;
+            } else {
+              importPayload = JSON.parse(text);
+            }
+          } catch (err) {
+            showImportMsg(
+              err instanceof SyntaxError ? t("importInvalidFile") : err.message,
+              "err",
+            );
+          }
+        }
+        await refreshImportPreview();
+      });
+
+      document
+        .querySelectorAll('input[name="importMode"]')
+        .forEach((r) => r.addEventListener("change", refreshImportPreview));
+      $("#importConfirm").addEventListener("input", updateImportUI);
+
+      $("#importBtn").addEventListener("click", async () => {
+        importBusy = true;
+        updateImportUI();
+        try {
+          const result = await postImport(false);
+          await Promise.all([
+            loadRounds(),
+            loadLoot(),
+            loadSettings(),
+            loadLoadouts(),
+          ]);
+          populateLoadoutSelect();
+          renderProfile();
+          exitEditMode();
+          refreshAll();
+          setStatus("ok");
+          importPayload = null;
+          importPreview = null;
+          importNotes = [];
+          $("#importFile").value = "";
+          $("#importConfirm").value = "";
+          showImportMsg(
+            tpl(t("importDone"), { n: fmtXP(result.inserted) }),
+            "ok",
+          );
+        } catch (err) {
+          showImportMsg(err.message, "err");
+          setStatus("err");
+        } finally {
+          importBusy = false;
+          updateImportUI();
+        }
+      });
+
+      (async function init() {
+        applyIcons();
+        await loadConfig();
+        if (!localStorage.getItem("arclog-lang") && CONFIG.ui.defaultLanguage) {
+          currentLang = CONFIG.ui.defaultLanguage;
+        }
+        applyStaticTranslations();
+        loadSteamProfile();
+        renderMapOptions();
+        renderTypeOptions();
+        populateFilterOptions();
+        prefillForm();
+        renderTicker();
+        try {
+          await loadRounds();
+          await loadLoot();
+          await loadLoadouts();
+          setStatus("ok");
+        } catch (err) {
+          setStatus("err");
+        }
+        try {
+          await loadSettings();
+        } catch (err) {
+          rankCatalog = [];
+          currentRank = null;
+        }
+        renderProfile();
+        populateLoadoutSelect();
+        refreshAll();
+      })();
+    </script>
+  </body>
 </html>
