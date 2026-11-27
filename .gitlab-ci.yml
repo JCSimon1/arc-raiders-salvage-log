@@ -18,9 +18,30 @@ build-web:
 default:
   tags:
     - homelab
+publish-api:
+  image: docker:cli
+  script:
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -t "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA" ./api
+    - docker push "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA"
+  stage: publish
+publish-web:
+  image: docker:cli
+  script:
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        APP_VERSION="$CI_COMMIT_TAG"
+      else
+        APP_VERSION="$CI_COMMIT_SHORT_SHA"
+      fi
+    - docker build --build-arg APP_VERSION="$APP_VERSION" -t "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA" ./web
+    - docker push "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA"
+  stage: publish
 stages:
   - validate
   - build
+  - publish
 validate:
   image: node:20-alpine
   script:
