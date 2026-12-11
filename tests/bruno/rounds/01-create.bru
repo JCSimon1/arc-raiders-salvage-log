@@ -1,0 +1,34 @@
+meta {
+  name: Create round
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/rounds
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "round_number": 1,
+    "round_date": "2026-01-15",
+    "round_time": "20:30",
+    "map": "Spaceport",
+    "map_condition": "Clear",
+    "money": 12000,
+    "xp": 800
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isNumber
+  res.body.map: eq Spaceport
+  res.body.money: eq 12000
+}
+
+script:post-response {
+  bru.setVar("roundId", res.body.id);
+}

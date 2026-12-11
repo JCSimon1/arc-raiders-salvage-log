@@ -1,0 +1,27 @@
+meta {
+  name: Reset database
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/import?mode=replace
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "app": "arc-log",
+    "schemaVersion": 1,
+    "rounds": [],
+    "loot": [],
+    "settings": { "rank": null }
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.mode: eq replace
+  res.body.dryRun: eq false
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Delete round
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/rounds/{{roundId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

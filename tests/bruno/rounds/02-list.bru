@@ -1,0 +1,18 @@
+meta {
+  name: List rounds
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/rounds
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+  res.body.length: eq 1
+  res.body[0].id: eq {{roundId}}
+}
