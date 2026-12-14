@@ -1,0 +1,36 @@
+
+info:
+  name: Create missing fields
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/rounds"
+  body:
+    type: json
+    data: |-
+      {
+        "round_number": 1,
+        "round_date": "2026-01-15",
+        "round_time": "20:30",
+        "map_condition": "Clear",
+        "money": 1000,
+        "xp": 100
+      }
+
+assertions:
+  - expression: res.status
+    operator: equals
+    value: 400
+
+  - expression: res.body.error
+    operator: equals
+    value: "Pflichtfelder fehlen."
+
+runtime:
+  scripts:
+    - type: post-response
+      code: |-
+        bru.setVar("roundId", res.body.id);
+

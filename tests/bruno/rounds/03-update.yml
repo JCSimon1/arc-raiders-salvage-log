@@ -1,0 +1,57 @@
+info:
+  name: update round
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/rounds/{{roundId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "round_number": 1,
+        "round_date": "2026-01-15",
+        "round_time": "20:30",
+        "map": "Spaceport",
+        "map_condition": "Clear",
+        "money": 15000,
+        "xp": 900,
+        "loadout": 5000,
+        "squad_size": 2,
+        "round_type": "Farming",
+        "comment": "updated"
+      }
+
+assertions:
+  - expression: res.status
+    operator: equals
+    value: 200
+
+  - expression: res.body.id
+    operator: equals
+    value: "{{roundId}}"
+
+  - expression: res.body.money
+    operator: equals
+    value: 15000
+
+  - expression: res.body.xp
+    operator: equals
+    value: 900
+
+  - expression: res.body.loadout
+    operator: equals
+    value: 5000
+
+  - expression: res.body.squadSize
+    operator: equals
+    value: 2
+
+  - expression: res.body.type
+    operator: equals
+    value: "Farming"
+
+  - expression: res.body.comment
+    operator: equals
+    value: "updated"
