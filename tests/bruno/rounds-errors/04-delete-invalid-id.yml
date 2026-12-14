@@ -1,0 +1,15 @@
+info:
+  name: Delete round - invalid id
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/rounds/abc"
+  body:
+    type: none
+
+assertions:
+  - expression: res.status
+    operator: equals
+    value: 400

@@ -1,0 +1,24 @@
+info:
+  name: Create round - missing money
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/rounds"
+  body:
+    type: json
+    data: |-
+      {
+        "round_number": 1,
+        "round_date": "2026-01-15",
+        "round_time": "20:30",
+        "map": "Spaceport",
+        "map_condition": "Clear",
+        "xp": 100
+      }
+
+assertions:
+  - expression: res.status
+    operator: equals
+    value: 400

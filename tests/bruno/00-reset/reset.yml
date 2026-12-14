@@ -1,0 +1,31 @@
+info:
+  name: Reset database
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/import?mode=replace"
+  body:
+    type: json
+    data: |-
+      {
+        "app": "arc-log",
+        "schemaVersion": 1,
+        "rounds": [],
+        "loot": [],
+        "settings": { "rank": null }
+      }
+
+assertions:
+  - expression: res.status
+    operator: equals
+    value: 200
+
+  - expression: res.body.mode
+    operator: equals
+    value: replace
+
+  - expression: res.body.dryRun
+    operator: equals
+    value: false

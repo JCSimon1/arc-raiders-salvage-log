@@ -1,0 +1,25 @@
+info:
+  name: Update loot
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/loot/{{lootKey}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "amount": 2
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return 200", function() {
+          expect(res.status).to.equal(200);
+        });

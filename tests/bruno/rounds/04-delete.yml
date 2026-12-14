@@ -1,0 +1,13 @@
+info:
+  name: delete round
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/rounds/{{roundId}}"
+
+assertions:
+  - expression: res.status
+    operator: equals
+    value: 204
